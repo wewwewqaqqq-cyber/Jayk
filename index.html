@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>جايك لتوصيل الطعام</title>
 <meta name="claude:search" content="موقع جايك لتوصيل الطعام داخل النجف الأشرف. الزبون يختار المطعم ويرسل الطلب على واتساب، وصاحب الموقع يعدل المطاعم والأسعار من لوحة التحكم.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&family=Tajawal:wght@500;800&family=Almarai:wght@400;800&family=Changa:wght@500;800&display=swap">
 <style id="css">
 :root{--bg:#FFFFFF;--card:#FFFFFF;--fg:#1F1F24;--muted:#66666F;--line:#E4E0DA;--brand:#F57C00;--on:#1F1F24;--ink:#B45309;color-scheme:light}
 body{background:var(--bg);color:var(--fg);font-family:Cairo,Tahoma,sans-serif;font-size:16px}
@@ -21,6 +21,26 @@ input,textarea,select{font:inherit;width:100%;box-sizing:border-box;background:v
 label{display:flex;flex-direction:column;gap:4px}
 small,.muted{color:var(--muted)}
 .icon{display:block;font-size:32px}
+:root[data-shape=square] :is(button,.wa,.box,.hero,input,textarea,select,.item img){border-radius:0}
+:root[data-shape=pill] :is(button,.wa){border-radius:999px}
+:root[data-shape=pill] :is(.box,.hero,.item img){border-radius:22px}
+#cards button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#cards img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:inherit}
+:root[data-shape=pill] #cards button{border-radius:28px}
+:root[data-cols="2"] #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-cols="1"] #cards{grid-template-columns:1fr}
+:root[data-cols="1"] #cards button{flex-direction:row;justify-content:flex-start;gap:12px}
+:root[data-cols="1"] #cards img{width:64px}
+:root[data-style=shadow] :is(#cards button,.item,.main){box-shadow:0 6px 14px rgba(0,0,0,.35)}
+:root[data-size=big] :is(body,main){font-size:19px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(24px)}}@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes pulse{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:no-preference){
+:root[data-anim=fade] :is(#cards button,.item,.hero){animation:fade .7s both}
+:root[data-anim=up] :is(#cards button,.item,.hero){animation:up .6s both}
+:root[data-anim=pop] :is(#cards button,.item,.hero){animation:pop .45s both}
+:root[data-pulse=on] #make{animation:pulse 1.4s infinite}
+button:active,.wa:active{transform:scale(.95)}}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 <div id="root"></div>
@@ -62,6 +82,13 @@ small,.muted{color:var(--muted)}
 <div class="two"><label>لون الأزرار<input type="color" id="sBrand"></label><label>لون الخلفية<input type="color" id="sBg"></label></div>
 <button type="button" class="main" id="sOk">✓ تأكيد اللون</button>
 <p class="muted">اختار اللون وبعدين دوس ✓ حتى يثبت بالموقع.</p>
+<label>شكل الأزرار<select id="sShape"><option value="round">حواف ناعمة</option><option value="pill">دائري</option><option value="square">مربع</option></select></label>
+<label>ترتيب المطاعم<select id="sCols"><option value="3">ثلاثة بالسطر</option><option value="2">اثنين بالسطر</option><option value="1">قائمة</option></select></label>
+<label>الظل<select id="sStyle"><option value="flat">بدون</option><option value="shadow">مع ظل</option></select></label>
+<label>حركة الظهور<select id="sAnim"><option value="none">بدون</option><option value="fade">ظهور تدريجي</option><option value="up">صعود من جوه</option><option value="pop">قفزة</option></select></label>
+<label>نبض زر «جهز الطلب»<select id="sPulse"><option value="off">بدون</option><option value="on">ينبض</option></select></label>
+<label>الخط<select id="sFont"><option value="Cairo">القاهرة</option><option value="Tajawal">تجوال</option><option value="Almarai">المراعي</option><option value="Changa">چنگا</option></select></label>
+<label>حجم الكتابة<select id="sSize"><option value="normal">عادي</option><option value="big">كبير</option></select></label>
 <label>الصورة العليا<input type="file" id="sHero" accept="image/*"></label>
 <button type="button" id="sHeroReset">رجّع الصورة الأصلية</button>
 <label>الجملة تحت الصورة<input id="sTag"></label>
@@ -127,7 +154,7 @@ let STATE=JSON.parse(document.getElementById('state').textContent);
 let rests=STATE.rests,sel='',qty={},draft=null,dirty=false,orders=[],report='';
 
 /* المظهر */
-const BASE={brand:'#F57C00',bg:'#FFFFFF',hero:'',tagline:'توصيل داخل النجف الأشرف',banner:'',phone:WHATSAPP,open:true};
+const BASE={brand:'#F57C00',bg:'#FFFFFF',hero:'',shape:'round',cols:'3',style:'flat',anim:'none',pulse:'off',font:'Cairo',size:'normal',tagline:'توصيل داخل النجف الأشرف',banner:'',phone:WHATSAPP,open:true};
 const HERO=$('hero').src;let site={...BASE,...STATE.site},look={...site},lookDirty=false;
 const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
 const light=c=>{const n=parseInt(c.slice(1),16),f=x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)>.18};
@@ -136,18 +163,21 @@ function apply(s){
   r.setProperty('--bg',bg);r.setProperty('--fg',fg);r.setProperty('--brand',brand);r.setProperty('--on',light(brand)?'#1F1F24':'#FFFFFF');
   r.setProperty('--ink',`color-mix(in srgb, ${brand} 65%, ${fg})`);r.setProperty('--muted',`color-mix(in srgb, ${fg} 70%, ${bg})`);r.setProperty('--line',`color-mix(in srgb, ${fg} 15%, ${bg})`);
   r.colorScheme=dark?'dark':'light';
+  Object.assign(document.documentElement.dataset,{shape:s.shape,cols:s.cols,style:s.style,anim:s.anim,pulse:s.pulse,size:s.size});
+  document.body.style.fontFamily=s.font+',Tahoma,sans-serif';
   $('hero').src=String(s.hero||'').startsWith('data:image/')?s.hero:HERO;
   $('tagline').textContent=s.tagline||'';$('banner').textContent=s.banner||'';$('banner').hidden=!s.banner;
   $('closed').hidden=s.open!==false;$('make').disabled=s.open===false;if(s.open===false)$('ready').hidden=true;
   const p=wa(s.phone)||WHATSAPP;$('direct').textContent='+'+p;
   $('loc').href='https://wa.me/'+p+'?text='+encodeURIComponent('هذا موقعي للتوصيل');
 }
-function fillLook(){look={...site};$('sBrand').value=hex(look.brand,BASE.brand);$('sBg').value=hex(look.bg,BASE.bg);$('sTag').value=look.tagline;$('sBanner').value=look.banner;$('sPhone').value=look.phone;$('sOpen').value=look.open===false?'0':'1'}
+function fillLook(){look={...site};$('sBrand').value=hex(look.brand,BASE.brand);$('sBg').value=hex(look.bg,BASE.bg);$('sTag').value=look.tagline;$('sBanner').value=look.banner;$('sPhone').value=look.phone;$('sOpen').value=look.open===false?'0':'1';['Shape','Cols','Style','Anim','Pulse','Font','Size'].forEach(k=>$('s'+k).value=look[k.toLowerCase()])}
 const edit=(k,v)=>{look[k]=v;lookDirty=true;apply(look)};
 $('look').onclick=()=>{const s=$('settings');s.hidden=!s.hidden;$('look').setAttribute('aria-expanded',!s.hidden)};
 $('sBrand').oninput=()=>edit('brand',$('sBrand').value);$('sBg').oninput=()=>edit('bg',$('sBg').value);
 $('sTag').oninput=()=>edit('tagline',$('sTag').value);$('sBanner').oninput=()=>edit('banner',$('sBanner').value);
 $('sPhone').oninput=()=>edit('phone',$('sPhone').value);$('sOpen').onchange=()=>edit('open',$('sOpen').value==='1');
+['Shape','Cols','Style','Anim','Pulse','Font','Size'].forEach(k=>$('s'+k).onchange=()=>{edit(k.toLowerCase(),$('s'+k).value);if(k==='Anim')drawShop();say('هاي معاينة. دوس حفظ حتى تثبت.')});
 $('sHeroReset').onclick=()=>{edit('hero','');say('دوس حفظ حتى تثبت.')};
 $('sColors').onclick=()=>{edit('brand',BASE.brand);edit('bg',BASE.bg);$('sBrand').value=BASE.brand;$('sBg').value=BASE.bg;say('دوس حفظ حتى تثبت.')};
 $('sHero').onchange=async()=>{const f=$('sHero').files[0];if(!f)return;  say('دا نرفع الصورة…');try{edit('hero',await shrink(f,960));say('انرفعت الصورة. دوس حفظ المظهر.')}catch(e){say('ما انرفعت الصورة. جرب صورة أصغر.')}};
@@ -164,7 +194,7 @@ function writeOrder(){const r=cur();if(!r)return;const c=r.items.filter(i=>qty[i
 function drawShop(){
   $('cards').textContent='';
   rests.forEach(r=>{const b=btn(null,()=>{if(sel!==r.id){sel=r.id;qty={};$('items').value='';$('sum').textContent=''}hideReady();drawShop()});
-    b.style.padding='10px 4px';b.setAttribute('aria-pressed',r.id===sel);if(r.icon)b.append(el('span',r.icon,'icon'));b.append(r.name);$('cards').append(b)});
+    b.style.padding='10px 4px';b.setAttribute('aria-pressed',r.id===sel);const u=src({img:r.photo});if(u){const m=el('img');m.src=u;m.alt='';b.append(m)}else if(r.icon)b.append(el('span',r.icon,'icon'));b.append(el('span',r.name));$('cards').append(b)});
   if(!rests.length)$('cards').append(el('p','ماكو مطاعم حالياً.'));
   const r=cur();$('info').hidden=!r;$('list').textContent='';if(!r)return;
   $('iname').textContent=r.name;
@@ -196,6 +226,15 @@ function drawEditor(){
   const box=$('editor');box.textContent='';if(!draft)return;const d=draft;
   const head=el('div',null,'box');
   head.append(field('اسم المطعم',d.name,v=>d.name=v),field('واتساب المطعم (فارغ = يوصلك إلك)',d.phone,v=>d.phone=v,true),field('أيقونة (فارغ = بدون)',d.icon,v=>d.icon=v));
+  const em=el('div',null,'grid');em.style.gridTemplateColumns='repeat(5,1fr)';
+  ['🍢','🍗','🍔','🍕','🥙','🌯','🍟','🍰','🥤','🚫'].forEach(x=>em.append(btn(x,()=>{d.icon=x==='🚫'?'':x;dirty=true;drawEditor()},'',x==='🚫'?'بدون أيقونة':'أيقونة '+x)));
+  head.append(el('span','اختار أيقونة'),em);
+  {const l=el('label','صورة المطعم (تطلع بدل الأيقونة)'),f=el('input');f.type='file';f.accept='image/*';
+   f.onchange=async()=>{if(!f.files[0])return;say('دا نرفع الصورة…');try{d.photo=await shrink(f.files[0],400);dirty=true;drawEditor();say('انرفعت الصورة. دوس حفظ.')}catch(e){say('ما انرفعت الصورة.')}};l.append(f);head.append(l)}
+  if(d.photo){const m=el('img');m.src=d.photo;m.alt='';m.style.cssText='width:90px;border-radius:8px';head.append(m,btn('شيل صورة المطعم',()=>{d.photo='';dirty=true;drawEditor()}))}
+  if(rests.some(r=>r.id===d.id)){const two=el('div',null,'two');
+    const move=async k=>{const a=[...rests],i=a.findIndex(r=>r.id===d.id),j=i+k;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];await publish(a.map((r,n)=>({...r,order:n+1})),site)};
+    two.append(btn('⬆ قدّمه',()=>move(-1)),btn('⬇ أخّره',()=>move(1)));head.append(two)}
   box.append(head);
   d.items.forEach(it=>{const c=el('div',null,'box'),u=src(it);
     c.append(field('اسم الأكلة',it.name,v=>it.name=v),field('السعر بالدينار',it.price||'',v=>it.price=num(v),true));
@@ -209,7 +248,7 @@ function drawEditor(){
 }
 async function save(){
   const d=draft;if(!d.name.trim()){say('اكتب اسم المطعم.');return}
-  const data={id:d.id,name:d.name.trim(),icon:(d.icon||'').trim(),phone:wa(d.phone),order:d.order,items:d.items.filter(i=>i.name.trim()).map(i=>({id:i.id,name:i.name.trim(),price:i.price||0,img:i.img||''}))};
+  const data={id:d.id,name:d.name.trim(),icon:(d.icon||'').trim(),photo:d.photo||'',phone:wa(d.phone),order:d.order,items:d.items.filter(i=>i.name.trim()).map(i=>({id:i.id,name:i.name.trim(),price:i.price||0,img:i.img||''}))};
   await publish([...rests.filter(r=>r.id!==d.id),data].sort((a,b)=>a.order-b.order),site);
 }
 const open=id=>{const r=rests.find(x=>x.id===id);draft=r?structuredClone(r):null;dirty=false;drawEditor()};
@@ -255,6 +294,7 @@ async function enter(){
 $('enter').onclick=()=>{token=$('token').value.trim();if(token)enter()};
 (async()=>{
   try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.ok)use(await r.json())}catch(e){}
+  addEventListener('hashchange',()=>location.reload());
   if(location.hash==='#admin'){$('tabs').hidden=false;tab(true);if(token)await enter()}
 })();
 </script></body></html>
