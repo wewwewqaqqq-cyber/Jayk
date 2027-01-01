@@ -11,17 +11,17 @@
 <meta name="description" content="جايك لتوصيل الطعام داخل النجف الأشرف. اختر مطعمك وأرسل طلبك على واتساب.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
-:root{--g:#15803D;--gl:#ECFDF3;--w:#fff;--gr:#F3F4F6;--ln:#E5E7EB;--t:#111;--mu:#5B6068;--r:#C62828;color-scheme:light}
+:root{--g:#15803D;--gl:#ECFDF3;--w:#fff;--gr:#F3F4F6;--ln:#E5E7EB;--t:#111;--mu:#5B6068;--r:#C62828;--on:#fff;--ink:#15803D;--tile:#ECFDF3;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--w);color:var(--t);font:400 16px/1.6 Cairo,Tahoma,sans-serif}
 .wrap{max-width:1000px;margin:0 auto;padding:12px 16px calc(96px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;gap:10px;padding-top:env(safe-area-inset-top)}
-.logo{font-weight:800;font-size:26px;color:var(--g)}
+.logo{font-weight:800;font-size:26px;color:var(--ink)}
 h1,h2,h3{margin:0;line-height:1.4}h1{font-size:22px}h2{font-size:18px;margin:18px 0 8px}h3{font-size:16px}p{margin:0}
 .mu{color:var(--mu);font-size:14px}
 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-button,.btn{font:600 15px Cairo,Tahoma,sans-serif;min-height:44px;min-width:44px;padding:6px 14px;border:1.5px solid var(--g);border-radius:12px;background:var(--w);color:var(--g);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-.pri{background:var(--g);color:var(--w)}.red{border-color:var(--r);color:var(--r)}.full{width:100%}
+button,.btn{font:600 15px Cairo,Tahoma,sans-serif;min-height:44px;min-width:44px;padding:6px 14px;border:1.5px solid var(--g);border-radius:12px;background:var(--w);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.pri{background:var(--g);color:var(--on)}.red{border-color:var(--r);color:var(--r)}.full{width:100%}
 button:disabled{opacity:.45;cursor:default}
 input,select,textarea{font:400 16px Cairo,Tahoma,sans-serif;width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--ln);border-radius:12px;background:var(--w);color:var(--t)}
 input[type=checkbox],input[type=radio]{width:22px;min-height:22px;accent-color:var(--g)}
@@ -34,29 +34,38 @@ label.row{display:flex;align-items:center;gap:8px;font-weight:400;min-height:44p
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
 a.rest{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;padding:8px}
-.pic{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center;font-size:34px}
+.pic{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--tile);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:34px}
 .thumb{width:84px;height:84px;flex:none;border-radius:12px;font-size:28px}
 .hero{width:100%;aspect-ratio:3/2;max-height:300px;object-fit:contain;border-radius:16px;border:1px solid var(--ln)}
-.banner{background:var(--g);color:var(--w);border-radius:14px;padding:12px;text-align:center;font-weight:800;margin-top:10px}
+.banner{background:var(--g);color:var(--on);border-radius:14px;padding:12px;text-align:center;font-weight:800;margin-top:10px}
 .note{background:var(--gl);border-radius:12px;padding:10px 12px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.chips button{white-space:nowrap;border-radius:999px}
-button[aria-pressed=true]{background:var(--g);color:var(--w)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.chips button{flex:none;white-space:nowrap;border-radius:999px}
+button[aria-pressed=true]{background:var(--g);color:var(--on)}
 .tag{display:inline-block;border-radius:999px;padding:0 10px;font-size:12px;font-weight:600;background:var(--gl);color:var(--g)}.tag.off{background:var(--gr);color:var(--mu)}
 nav{position:fixed;inset-inline:0;bottom:0;background:var(--w);border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:2}
 nav a{display:flex;flex-direction:column;align-items:center;font-size:12px;padding:7px 0;color:var(--mu);text-decoration:none;position:relative}
-nav a[aria-current]{color:var(--g);font-weight:800}
-.badge{position:absolute;top:2px;inset-inline-start:52%;background:var(--g);color:var(--w);border-radius:99px;font-size:11px;padding:0 6px}
-#toast{position:fixed;inset-inline:16px;bottom:calc(76px + env(safe-area-inset-bottom));margin:auto;max-width:420px;padding:10px 14px;border-radius:12px;background:var(--g);color:var(--w);text-align:center;z-index:3}
-#toast.fail{background:var(--r)}
+nav a[aria-current]{color:var(--ink);font-weight:800}
+.badge{position:absolute;top:2px;inset-inline-start:52%;background:var(--g);color:var(--on);border-radius:99px;font-size:11px;padding:0 6px}
+#toast{position:fixed;inset-inline:16px;bottom:calc(76px + env(safe-area-inset-bottom));margin:auto;max-width:420px;padding:10px 14px;border-radius:12px;background:var(--g);color:var(--on);text-align:center;z-index:3}
+#toast.fail{background:var(--r);color:#fff}
 dialog{border:0;border-radius:18px;padding:16px;width:min(440px,calc(100vw - 24px));max-height:85vh;color:var(--t)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.stats b{display:block;font-size:24px;color:var(--g)}
 details{border:1px solid var(--ln);border-radius:14px;padding:8px 12px}summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center}
+:root[data-shape=circle] a.rest .pic,:root[data-shape=circle] .thumb{border-radius:50%;aspect-ratio:1}
+:root[data-shape=square] :is(.pic,.card,button,.btn){border-radius:0}
+#ticker{overflow:hidden;white-space:nowrap;background:var(--g);color:var(--on);border-radius:999px;font-weight:800;padding:4px 0;margin:8px 0}
+#ticker span{display:inline-block;padding-inline:16px}
+@keyframes tick{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
+@keyframes fade{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(24px)}}@keyframes pop{from{opacity:0;transform:scale(.6)}}@keyframes pulse{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:no-preference){#ticker span{animation:tick 12s linear infinite}
+:root[data-anim=fade] a.rest{animation:fade .8s both}:root[data-anim=up] a.rest{animation:up .6s both}:root[data-anim=pop] a.rest{animation:pop .5s both}:root[data-anim=pulse] a.rest .pic{animation:pulse 1.6s infinite}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header><span class="logo">جايك</span><span class="mu">خلي الجوع يتحسر 🛵</span></header>
+<div id="ticker" hidden><span></span></div>
 <main id="app"><p class="mu">دا نحمّل…</p></main>
 </div>
 <nav id="nav" aria-label="التنقل"></nav>
@@ -143,6 +152,16 @@ async function install(){
     :['اضغط النقاط ⋮ أعلى المتصفح','اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»','اضغط «إضافة»'];
   const d=$('dlg');d.innerHTML=`<form method="dialog" class="stack"><h2 style="margin:0">ثبّت جايك على موبايلك</h2><ol style="margin:0">${steps.map(t=>`<li>${t}</li>`).join('')}</ol><button class="pri">تمام</button></form>`;d.showModal()}
 addEventListener('click',e=>{if(e.target.closest('[data-install]'))install()});
+
+/* ---------- التأثيرات ---------- */
+const FX={fxBrand:'#15803D',fxTile:'#ECFDF3',fxShape:'round',fxAnim:'none',fxTitle:''};
+const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
+const lum=c=>{const n=parseInt(c.slice(1),16),f=x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
+function applyFx(o){const x={...FX,...o},g=hex(x.fxBrand,FX.fxBrand),t=hex(x.fxTile,FX.fxTile),r=document.documentElement,set=(k,v)=>r.style.setProperty(k,v);
+  set('--g',g);set('--on',lum(g)>.3?'#111':'#fff');set('--ink',lum(g)>.18?`color-mix(in srgb, ${g} 50%, #000)`:g);set('--tile',t);
+  r.dataset.shape=x.fxShape;r.dataset.anim=x.fxAnim;
+  const k=$('ticker');k.hidden=!x.fxTitle;if(k.firstChild.textContent!==x.fxTitle)k.firstChild.textContent=x.fxTitle||''}
+const pick=(label,key,val,opts)=>`<label>${label}<select data-k="${key}">${opts.map(([v,t])=>`<option value="${v}" ${v===val?'selected':''}>${t}</option>`).join('')}</select></label>`;
 
 /* ---------- صفحات الزبون ---------- */
 let q='',cat='';
@@ -270,7 +289,7 @@ const imgField=(label,key,val)=>`<label>${label}<input type="file" accept="image
 
 views.admin=()=>{
   if(!authed)return `<h1>لوحة التحكم</h1><label for="token">مفتاح الحفظ</label><input id="token" type="password" autocomplete="off"><button class="pri full" id="enter" style="margin-top:10px">دخول</button><p class="mu">نفس مفتاح GitHub اللي تستخدمه حالياً. ينحفظ على هذا الجهاز.</p>`;
-  const tabs=[['stats','الإحصائيات'],['rests','المطاعم والوجبات'],['orders','الطلبات'],['site','التوصيل والإعدادات']];
+  const tabs=[['stats','الإحصائيات'],['rests','المطاعم والوجبات'],['orders','الطلبات'],['site','التوصيل والإعدادات'],['fx','التأثيرات']];
   let h=`<h1>لوحة التحكم</h1><div class="chips">${tabs.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tabName===k}">${t}</button>`).join('')}</div>`;
   if(tabName==='stats'){const c=s=>orders.filter(o=>o.status===s).length;
     h+=`<div class="stats" style="margin-top:10px">${[['المطاعم',rests.length],['الوجبات',rests.reduce((a,r)=>a+r.items.length,0)],['طلبات مسجلة',orders.length],['الجديدة',c('جديد')+c('مستلم')],['المكتملة',c('تم التوصيل')]].map(([t,n])=>`<div class="card"><b>${n}</b>${t}</div>`).join('')}</div>
@@ -300,6 +319,15 @@ views.admin=()=>{
   if(tabName==='site')h+=`<div id="sform">${inp('الجملة تحت الصورة','tagline',S.tagline)}${inp('بانر العروض (فارغ = ما يظهر)','banner',S.banner)}${inp('رقم واتساب جايك','phone',S.phone,'inputmode="tel"')}
     <label>مناطق التوصيل وأجورها: كل سطر «المنطقة = الأجرة»<textarea data-k="zones" rows="6" placeholder="اسم المنطقة = 2000">${esc((S.zones||[]).map(z=>z.name+' = '+z.fee).join('\n'))}</textarea></label>
     ${imgField('الصورة العليا','hero',S.hero)}${chk('استقبال الطلبات مفتوح','open',S.open!==false)}<button class="pri full" id="saveSite" style="margin-top:10px">حفظ</button></div>`;
+  if(tabName==='fx'){const x={...FX,...S};h+=`<div id="sform"><h2>الألوان</h2>
+    <label>لون الأزرار والموقع<input type="color" data-k="fxBrand" value="${hex(x.fxBrand,FX.fxBrand)}"></label>
+    <label>لون خلفية الأيقونة فقط<input type="color" data-k="fxTile" value="${hex(x.fxTile,FX.fxTile)}"></label>
+    <h2>الأيقونات</h2>${pick('شكل الأيقونات','fxShape',x.fxShape,[['round','حواف ناعمة'],['circle','دائرية'],['square','مربعة']])}
+    ${pick('حركة الأيقونات','fxAnim',x.fxAnim,[['none','بدون'],['fade','ظهور تدريجي'],['up','صعود'],['pop','قفزة'],['pulse','نبض مستمر']])}
+    <h2>العنوان المتحرك</h2>${inp('النص (فارغ = ما يظهر)','fxTitle',x.fxTitle,'placeholder="اطلب من جايك.. خلي الجوع يتحسر"')}
+    <button class="pri full" id="saveFx" style="margin-top:12px">✓ حفظ التأثيرات</button><button class="full" id="resetFx" style="margin-top:8px">رجّع الشكل الأصلي</button>
+    <h2>المطاعم والأكلات</h2><button class="full" id="fxNewRest">+ مطعم جديد</button>
+    <label>أضف أكلة إلى مطعم<select id="fxPick"><option value="">— اختر المطعم —</option>${rests.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></label></div>`}
   return h};
 
 let sdraft=null;
@@ -312,6 +340,11 @@ function wireAdmin(){
   if(!authed){$('enter').onclick=()=>{token=$('token').value.trim();if(token)login();else toast('اكتب المفتاح',true)};return}
   const on=(id,fn)=>{if($(id))$(id).onclick=fn};
   $$('[data-tab]').forEach(b=>b.onclick=()=>{tabName=b.dataset.tab;draft=null;sdraft=null;render()});
+  if($('resetFx')){$$('#sform [data-k]').forEach(e=>e.addEventListener('input',()=>{keepForm();applyFx(sdraft)}));
+    on('saveFx',async()=>{keepForm();if(await publish(rests,{...sdraft})){sdraft=null;render()}});
+    on('resetFx',()=>{sdraft={...(sdraft||site),...FX};render();toast('دوس حفظ حتى يثبت.')});
+    on('fxNewRest',()=>{tabName='rests';sdraft=null;draft={id:uid('r'),order:Date.now(),name:'',phone:'',items:[]};render();scrollTo(0,0)});
+    $('fxPick').onchange=()=>{const r=rests.find(x=>x.id===$('fxPick').value);if(!r)return;tabName='rests';sdraft=null;draft=structuredClone(r);draft.items.push({id:uid('i'),name:'',price:0,img:'',_open:true});render();$$('details[data-i]').at(-1).scrollIntoView()}}
   on('logout',()=>{raw.del('jaykToken');token='';authed=false;render()});
   on('newRest',()=>{draft={id:uid('r'),order:Date.now(),name:'',phone:'',items:[]};render()});
   $$('[data-edit]').forEach(b=>b.onclick=()=>{draft=structuredClone(rests.find(r=>r.id===b.dataset.edit));render()});
@@ -345,7 +378,7 @@ function wireAdmin(){
 function render(){
   if(!loaded)return;
   const [page,id]=(location.hash.slice(1)||'home').split('/'),name=views[page]?page:'home';
-  $('app').innerHTML=views[name](id&&decodeURIComponent(id));drawNav();
+  $('app').innerHTML=views[name](id&&decodeURIComponent(id));applyFx(name==='admin'&&sdraft||site);drawNav();
   if(name==='admin')return wireAdmin();
   $$('[data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;if(name==='rests')render();else location.hash='rests'});
   if(name==='home'){const search=()=>{q=$('q').value.trim();$('sections').hidden=!!q;
