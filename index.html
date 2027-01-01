@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="جايك">
 <title>جايك JAYK | خلي الجوع يتحسر</title>
 <meta name="description" content="جايك لتوصيل الطعام داخل النجف الأشرف. اختر مطعمك وأرسل طلبك على واتساب.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Tajawal:wght@400;700;800&family=Almarai:wght@400;700;800&family=Changa:wght@400;600;800&display=swap">
 <style>
 :root{--g:#15803D;--gl:#ECFDF3;--w:#fff;--gr:#F3F4F6;--ln:#E5E7EB;--t:#111;--mu:#5B6068;--r:#C62828;--on:#fff;--ink:#15803D;--tile:#ECFDF3;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -76,6 +76,26 @@ button.tile.circle{border-radius:50%}button.tile.square{border-radius:12px}
 @media (prefers-reduced-motion:no-preference){#scoot{animation:drive 1.6s linear both}#wheel.go{animation:spin 1.8s cubic-bezier(.2,.7,.2,1)}#hunger.hit b{animation:shake .25s 3}}
 @media (prefers-reduced-motion:reduce){#scoot{display:none}}
 img.pic.food{object-fit:contain;background:#fff}
+:root{--bg:#fff;--card:#fff;--h:#111;--navc:#5B6068;--rad:16px;--bw:1px;--font:Cairo;--hh:240px;--hfit:contain;--hpos:center;--sm:30}
+body{background:var(--bg);font-family:var(--font),Tahoma,sans-serif}
+button,.btn,input,select,textarea{font-family:var(--font),Tahoma,sans-serif}
+h1,h2,h3{color:var(--h)}
+nav{background:var(--bg)}nav a{color:var(--navc)}
+.card,details,dialog{background:var(--card);border-color:var(--ln)}
+.card,details{border-width:var(--bw);border-radius:var(--rad)}
+button,.btn,input,select,textarea{border-radius:calc(var(--rad) * .75)}
+.pic{border-radius:calc(var(--rad) * .75)}
+input,select,textarea{background:var(--card);border-width:max(1px,var(--bw))}
+dialog{color:var(--t)}
+.cards{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+a.rest.sm{padding:4px;font-size:12px;gap:2px}a.rest.sm .pic{font-size:22px}
+.hero.home{display:block;aspect-ratio:auto;height:var(--hh);max-height:none;object-fit:var(--hfit);object-position:var(--hpos)}
+input[type=range]{padding:0;border:0;accent-color:var(--g);background:none}
+.phone{width:170px;margin:6px auto;border:3px solid var(--ln);border-radius:18px;padding:8px;background:var(--bg)}
+.phone .mini{border:var(--bw) solid var(--ln);border-radius:calc(var(--rad) / 2);padding:3px;margin-inline:auto;font-size:10px;text-align:center;background:var(--card)}
+.phone .mini .pic{font-size:14px;border-radius:calc(var(--rad) / 3)}
+:root[data-shape=square] :is(.pic,.card,button,.btn){border-radius:0}
+:root[data-shape=circle] a.rest .pic{border-radius:50%}
 </style>
 </head>
 <body>
@@ -124,7 +144,8 @@ let rests=[],site={},loaded=false;
 const norm=d=>{rests=(d.rests||[]).map(r=>({...r,items:r.items||[]})).sort((a,b)=>a.order-b.order);site={tagline:'توصيل داخل النجف الأشرف',banner:'',phone:WHATSAPP,open:true,hero:'',zones:[],...d.site}};
 const DEF={hassan:'builtin:نفر كباب',jawad:FOOD.falafel,ninawa:FOOD.kubba,r1798626294868:FOOD.chicken,r1798737607063:FOOD.fish};
 const rphoto=r=>r.photo||DEF[r.id]||'';
-const src=v=>{v=v||'';if(v.startsWith('builtin:'))return PICS[v.slice(8)]||'';return /^(data:image\/|https:\/\/)/.test(v)?v:''};
+const fresh={};
+const src=v=>{v=v||'';if(/^img\/[\w-]+\.\w+$/.test(v))return fresh[v]||v;if(v.startsWith('builtin:'))return PICS[v.slice(8)]||'';return /^(data:image\/|https:\/\/)/.test(v)?v:''};
 const E=(x,y,rx,ry,f,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${f})" transform="rotate(${r} ${x} ${y})"/>`;
 const shine=(x,y,r=-30)=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="2.5" fill="#fff" opacity=".55" transform="rotate(${r} ${x} ${y})"/>`;
 const leaf=(x,y,r)=>E(x,y,11,5.5,'gLeaf',r),tom=(x,y)=>E(x,y,7,7,'gTom')+shine(x-2,y-3);
@@ -162,8 +183,10 @@ function prune(){let n=0;for(const id in cart){const keep=new Set(linesOf(id).ma
 /* ---------- عناصر عامة ---------- */
 let toastT;
 function toast(t,bad){const e=$('toast');e.textContent=t;e.className=bad?'fail':'';e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,bad?6000:3000)}
-const restCard=r=>`<a class="rest card" href="#r/${esc(r.id)}">${pic(rphoto(r),r.name,r.icon,'food')}<b>${esc(r.name)}</b><span>${state(r)}</span></a>`;
-const section=(title,list)=>list.length?`<h2>${title}</h2><div class="grid">${list.map(restCard).join('')}</div>`:'';
+const sizeOf=r=>Math.min(100,Math.max(25,num(r.size)||50));
+const restCard=(r,small)=>{const n=small?num({...FX,...site}.fxSmall)||30:sizeOf(r);
+  return `<a class="rest card ${n<40?'sm':''}" style="width:min(calc(${n}% - 7px),${n*5}px)" href="#r/${esc(r.id)}">${pic(rphoto(r),r.name,r.icon,'food')}<b>${esc(r.name)}</b><span>${state(r)}</span></a>`};
+const section=(title,list,small)=>list.length?`<h2>${title}</h2><div class="cards">${list.map(r=>restCard(r,small)).join('')}</div>`:'';
 const area=()=>raw.get('jaykArea')||'';
 const areaNames=()=>[...new Set([...(site.zones||[]).map(z=>z.name),...rests.map(r=>r.area).filter(Boolean)])];
 function drawNav(){hunger();const h=(location.hash.slice(1)||'home').split('/')[0],n=Object.values(cart).flat().reduce((a,l)=>a+l.qty,0);
@@ -188,18 +211,24 @@ async function install(){
 addEventListener('click',e=>{if(e.target.closest('[data-install]'))install()});
 
 /* ---------- التأثيرات ---------- */
-const FX={fxSearch:'rect',fxArea:'rect',fxSound:'on',fxHunger:'on',fxWheel:'on',fxScoot:'on',fxBrand:'#15803D',fxTile:'#ECFDF3',fxShape:'round',fxAnim:'none',fxTitle:''};
+const FX={fxBg:'#ffffff',fxText:'#111111',fxHead:'#111111',fxCard:'#ffffff',fxLine:'#e5e7eb',fxNav:'#5b6068',fxRadius:'16',fxBorder:'1',fxFont:'Cairo',fxScale:'100',fxSmall:'30',fxHeroH:'240',fxHeroFit:'contain',fxHeroPos:'center',fxHeroShow:'on',fxSearch:'rect',fxArea:'rect',fxSound:'on',fxHunger:'on',fxWheel:'on',fxScoot:'on',fxBrand:'#15803D',fxTile:'#ECFDF3',fxShape:'round',fxAnim:'none',fxTitle:''};
 const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
 const lum=c=>{const n=parseInt(c.slice(1),16),f=x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
 function applyFx(o){const x={...FX,...o},g=hex(x.fxBrand,FX.fxBrand),t=hex(x.fxTile,FX.fxTile),r=document.documentElement,set=(k,v)=>r.style.setProperty(k,v);
+  const c=(k)=>hex(x[k],FX[k]),bg=c('fxBg'),tx=c('fxText');
+  set('--bg',bg);set('--t',tx);set('--h',c('fxHead'));set('--card',c('fxCard'));set('--ln',c('fxLine'));set('--navc',c('fxNav'));set('--mu',`color-mix(in srgb, ${tx} 68%, ${bg})`);
+  set('--rad',num(x.fxRadius)+'px');set('--bw',num(x.fxBorder)+'px');set('--font',['Cairo','Tajawal','Almarai','Changa'].includes(x.fxFont)?x.fxFont:'Cairo');
+  set('--hh',(num(x.fxHeroH)||240)+'px');set('--hfit',x.fxHeroFit==='cover'?'cover':'contain');set('--hpos',['top','bottom'].includes(x.fxHeroPos)?x.fxHeroPos:'center');
+  document.querySelector('.wrap').style.zoom=(num(x.fxScale)||100)/100;
   set('--g',g);set('--on',lum(g)>.3?'#111':'#fff');set('--ink',lum(g)>.18?`color-mix(in srgb, ${g} 50%, #000)`:g);set('--tile',t);
   r.dataset.shape=x.fxShape;r.dataset.anim=x.fxAnim;
   const k=$('ticker');k.hidden=!x.fxTitle;if(k.firstChild.textContent!==x.fxTitle)k.firstChild.textContent=x.fxTitle||''}
+const rng=(label,key,val,min,max)=>`<label>${label}<input type="range" data-k="${key}" min="${min}" max="${max}" value="${num(val)}"></label>`;
 const pick=(label,key,val,opts)=>`<label>${label}<select data-k="${key}">${opts.map(([v,t])=>`<option value="${v}" ${v===val?'selected':''}>${t}</option>`).join('')}</select></label>`;
 
 /* ---------- صوت عوافي ---------- */
 function awafi(){const x={...FX,...(sdraft||site)};if(x.fxSound!=='on')return;
-  if(/^data:audio\//.test(x.fxSoundData||'')){new Audio(x.fxSoundData).play().catch(()=>{});return}
+  if(/^(data:audio\/|img\/)/.test(x.fxSoundData||'')){new Audio(src(x.fxSoundData)||x.fxSoundData).play().catch(()=>{});return}
   if(window.speechSynthesis){const u=new SpeechSynthesisUtterance('عوافي');u.lang='ar-IQ';speechSynthesis.cancel();speechSynthesis.speak(u)}}
 addEventListener('click',e=>{if(e.target.closest('a.rest'))awafi()});
 let rec=null;
@@ -245,7 +274,7 @@ let q='',cat='';
 const views={
 home(){const a=area(),offers=rests.flatMap(r=>r.items.filter(i=>!i.hidden&&i.sale&&i.sale<i.price&&!(i.sizes||[]).length).map(i=>({r,i})));
   const cats=[...new Set(rests.flatMap(catsOf))];
-  return `<img class="hero" src="${esc(src(site.hero)||HERO)}" alt="جايك، خلي الجوع يتحسر">
+  return `${{...FX,...site}.fxHeroShow==='off'?'':`<img class="hero home" src="${esc(src(site.hero)||HERO)}" alt="جايك، خلي الجوع يتحسر">`}
   ${site.banner?`<div class="banner">${esc(site.banner)}</div>`:''}
   ${site.open===false?'<p class="card err">الطلب متوقف حالياً، نرجع نستقبل طلباتكم قريباً.</p>':''}
   <p class="mu" style="text-align:center">${esc(site.tagline)}</p>${installCard()}
@@ -254,13 +283,13 @@ home(){const a=area(),offers=rests.flatMap(r=>r.items.filter(i=>!i.hidden&&i.sal
   ${cats.length?`<h2>تصنيفات الطعام</h2><div class="chips">${cats.map(c=>`<button data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
   <div id="results"></div><div id="sections">
   ${offers.length?`<h2>عروض اليوم</h2><div class="grid">${offers.map(({r,i})=>`<a class="rest card" href="#r/${esc(r.id)}">${pic(i.img,i.name,r.icon)}<b>${esc(i.name)}</b><span>${priceHtml(i)}</span><span class="mu">${esc(r.name)}</span></a>`).join('')}</div>`:''}
-  ${section('المطاعم المميزة',rests.filter(r=>r.featured))}
+  ${section('المطاعم المميزة',rests.filter(r=>r.featured),true)}
   ${section('المطاعم القريبة منك',a?rests.filter(r=>r.area===a):[])}
-  ${section('الأكثر طلباً',rests.filter(r=>r.popular))}
+  ${section('الأكثر طلباً',rests.filter(r=>r.popular),true)}
   ${section('كل المطاعم',rests)}</div>`},
 rests(){const list=cat?rests.filter(r=>catsOf(r).includes(cat)):rests,cats=[...new Set(rests.flatMap(catsOf))];
   return `<h1>المطاعم</h1>${cats.length?`<div class="chips"><button data-cat="" aria-pressed="${!cat}">الكل</button>${cats.map(c=>`<button data-cat="${esc(c)}" aria-pressed="${cat===c}">${esc(c)}</button>`).join('')}</div>`:''}
-  <div class="grid">${list.map(restCard).join('')||'<p class="mu">ماكو مطاعم حالياً.</p>'}</div>`},
+  <div class="cards">${list.map(r=>restCard(r)).join('')||'<p class="mu">ماكو مطاعم حالياً.</p>'}</div>`},
 r(id){const r=rests.find(x=>x.id===id);if(!r)return '<p>هذا المطعم غير موجود.</p><a class="btn" href="#rests">كل المطاعم</a>';
   const items=r.items.filter(i=>!i.hidden),n=linesOf(id).reduce((a,l)=>a+l.qty,0);
   return `${pic(rphoto(r),r.name,r.icon,'hero food')}<div class="line" style="margin-top:10px">${src(r.logo)?pic(r.logo,'شعار '+r.name,'','thumb'):''}<div><h1>${esc(r.name)} ${state(r)}</h1>
@@ -348,8 +377,28 @@ function wireCheckout(id){const r=rests.find(x=>x.id===id);if(!r||!$('confirm'))
 let token=raw.get('jaykToken')||'',sha=null,authed=false,saving=false,draft=null,orders=store.get('jaykOrders',[]),tabName='stats',day='',find='';
 const gh=(url,o={},accept='application/vnd.github+json')=>fetch(url,{...o,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:accept}});
 const b64=t=>{const u=new TextEncoder().encode(t);let x='';for(let i=0;i<u.length;i+=32768)x+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(x)};
+/* ---------- الصور بملفات مستقلة ---------- */
+const isFile=v=>typeof v==='string'&&/^(data:(image|audio)\/|builtin:)/.test(v);
+const pending=(nr,ns)=>[...nr.flatMap(r=>[rphoto(r),r.logo,...(r.items||[]).map(i=>i.img)]),ns.hero||HERO,ns.fxSoundData].filter(isFile).length;
+async function toFile(v){
+  if(!isFile(v))return v;
+  const data=v.startsWith('builtin:')?src(v):v;if(!data)return v;
+  const type=data.slice(5,data.indexOf(';')),ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','audio/mp4':'m4a','audio/webm':'webm','audio/mpeg':'mp3','audio/ogg':'ogg'}[type]||'bin';
+  const b=data.slice(data.indexOf(',')+1),hash=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(b));
+  const path='img/'+[...new Uint8Array(hash)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')+'.'+ext;
+  if(!fresh[path]){
+    const url=API.replace('data.json',path);let res;
+    for(let n=0;n<3;n++){res=await gh(url,{method:'PUT',body:JSON.stringify({message:'إضافة صورة',content:b})});if(res.status!==409)break;await new Promise(ok=>setTimeout(ok,1200))}
+    if(!res.ok&&res.status!==422)throw new Error('upload');
+    fresh[path]=data}
+  return path}
+async function split(nr,ns){
+  const out=[];
+  for(const r of nr){const items=[];for(const i of r.items||[])items.push({...i,img:await toFile(i.img)});
+    out.push({...r,photo:await toFile(rphoto(r)),logo:await toFile(r.logo),items})}
+  return [out,{...ns,hero:await toFile(ns.hero||HERO),fxSoundData:await toFile(ns.fxSoundData)}]}
 async function publish(nr,ns){if(saving)return false;saving=true;toast('دا نحفظ…');let ok=false;
-  try{const res=await gh(API,{method:'PUT',body:JSON.stringify({message:'تحديث من لوحة التحكم',sha:sha||undefined,content:b64(JSON.stringify({rests:nr,site:ns}))})});
+  try{[nr,ns]=await split(nr,ns);const res=await gh(API,{method:'PUT',body:JSON.stringify({message:'تحديث من لوحة التحكم',sha:sha||undefined,content:b64(JSON.stringify({rests:nr,site:ns}))})});
     if(res.ok){sha=(await res.json()).content.sha;norm({rests:nr,site:ns});ok=true;toast('انحفظ ✓ يظهر للزبون خلال دقيقة أو دقيقتين.')}
     else toast(res.status===409||res.status===422?'أكو تعديل أحدث. حدّث الصفحة وأعد التعديل.':'ما انحفظ. المفتاح ما عنده صلاحية أو منتهي.',true)}
   catch(e){toast('ما انحفظ. تأكد من النت وحاول مرة ثانية.',true)}
@@ -371,12 +420,17 @@ views.admin=()=>{
   if(!authed)return `<h1>لوحة التحكم</h1><label for="token">مفتاح الحفظ</label><input id="token" type="password" autocomplete="off"><button class="pri full" id="enter" style="margin-top:10px">دخول</button><p class="mu">نفس مفتاح GitHub اللي تستخدمه حالياً. ينحفظ على هذا الجهاز.</p>`;
   const tabs=[['stats','الإحصائيات'],['rests','المطاعم والوجبات'],['orders','الطلبات'],['site','التوصيل والإعدادات'],['fx','التأثيرات']];
   let h=`<h1>لوحة التحكم</h1><div class="chips">${tabs.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tabName===k}">${t}</button>`).join('')}</div>`;
+  const left=pending(rests,site);
+  if(left&&!draft)h+=`<div class="note" style="margin-top:10px"><b>صور بعدها داخل ملف البيانات: ${left}</b><button class="pri full" id="move" style="margin-top:6px">📦 انقل الصور إلى ملفات</button></div>`;
   if(tabName==='stats'){const c=s=>orders.filter(o=>o.status===s).length;
     h+=`<div class="stats" style="margin-top:10px">${[['المطاعم',rests.length],['الوجبات',rests.reduce((a,r)=>a+r.items.length,0)],['طلبات مسجلة',orders.length],['الجديدة',c('جديد')+c('مستلم')],['المكتملة',c('تم التوصيل')]].map(([t,n])=>`<div class="card"><b>${n}</b>${t}</div>`).join('')}</div>
     <p class="note" style="margin-top:10px">أرقام الطلبات من السجل اللي تدخله أنت على هذا الجهاز.</p><button class="red" id="logout" style="margin-top:10px">خروج من اللوحة</button>`}
   if(tabName==='rests'){
-    if(!draft)h+=`<button class="pri full" id="newRest" style="margin:10px 0">+ مطعم جديد</button><div class="stack">${rests.map((r,k)=>`<div class="card line between"><div><b>${esc(r.name)}</b><div class="mu">${r.items.length} وجبة · ${wa(r.phone)?'':'بدون واتساب · '}${r.paused?'موقوف':'شغال'}</div></div>
-      <div class="line"><button data-up="${k}" ${k?'':'disabled'} aria-label="قدّمه">⬆</button><button data-edit="${esc(r.id)}">تعديل</button><button data-pause="${esc(r.id)}">${r.paused?'تشغيل':'إيقاف'}</button></div></div>`).join('')}</div>`;
+    if(!draft)h+=`<button class="pri full" id="newRest" style="margin:10px 0">+ مطعم جديد</button><div class="stack">${rests.map((r,k)=>`<div class="card line between" style="flex-wrap:wrap"><div><b>${esc(r.name)}</b><div class="mu">${r.items.length} وجبة · ${wa(r.phone)?'':'بدون واتساب · '}${r.paused?'موقوف':'شغال'}</div></div>
+      <div class="line"><button data-up="${k}" ${k?'':'disabled'} aria-label="قدّمه">⬆</button><button data-edit="${esc(r.id)}">تعديل</button><button data-pause="${esc(r.id)}">${r.paused?'تشغيل':'إيقاف'}</button></div>
+      <div style="flex:1 1 100%"><label>قياس الأيقونة بالرئيسية: <b class="pct">${sizeOf(r)}%</b><input type="range" min="25" max="100" value="${sizeOf(r)}" data-size="${esc(r.id)}"></label>
+      <div class="phone" aria-hidden="true"><div class="mini" style="width:${sizeOf(r)}%">${pic(rphoto(r),'',r.icon,'food')}${esc(r.name)}</div></div></div></div>`).join('')}</div>
+      <button class="pri full" id="saveSizes" style="margin-top:10px">✓ حفظ القياسات</button>`;
     else{const d=draft;h+=`<div id="editor" style="margin-top:10px">${inp('اسم المطعم','name',d.name)}${inp('رقم واتساب المطعم (فارغ = يوصل لجايك)','phone',d.phone,'inputmode="tel"')}
       <label>وصف المطعم<textarea data-k="desc" rows="2">${esc(d.desc||'')}</textarea></label>${inp('تصنيفات (افصل بفارزة)','cats',d.cats,'placeholder="مشويات، فلافل"')}${inp('منطقة المطعم','area',d.area)}
       <div class="line">${inp('يفتح','from',d.from,'type="time"')}${inp('يسد','to',d.to,'type="time"')}</div>${inp('أيقونة (اختياري)','icon',d.icon)}
@@ -402,7 +456,15 @@ views.admin=()=>{
   if(tabName==='fx'){const x={...FX,...S};h+=`<div id="sform"><h2>الألوان</h2>
     <label>لون الأزرار والموقع<input type="color" data-k="fxBrand" value="${hex(x.fxBrand,FX.fxBrand)}"></label>
     <label>لون خلفية الأيقونة فقط<input type="color" data-k="fxTile" value="${hex(x.fxTile,FX.fxTile)}"></label>
-    <h2>الأيقونات</h2>${pick('شكل الأيقونات','fxShape',x.fxShape,[['round','حواف ناعمة'],['circle','دائرية'],['square','مربعة']])}
+    ${[['لون خلفية الموقع','fxBg'],['لون الكتابة','fxText'],['لون العناوين','fxHead'],['لون خلفية البطاقات','fxCard'],['لون الحواف','fxLine'],['لون أيقونات الشريط السفلي','fxNav']].map(([t,k])=>`<label>${t}<input type="color" data-k="${k}" value="${hex(x[k],FX[k])}"></label>`).join('')}
+    <h2>الكتابة والحواف</h2>${pick('نوع الخط','fxFont',x.fxFont,[['Cairo','القاهرة'],['Tajawal','تجوال'],['Almarai','المراعي'],['Changa','چنگا']])}
+    ${rng('حجم الموقع كله','fxScale',x.fxScale,90,120)}${rng('استدارة الحواف','fxRadius',x.fxRadius,0,30)}${rng('سمك الحواف','fxBorder',x.fxBorder,0,4)}
+    <h2>الصورة العليا</h2>${pick('إظهار الصورة','fxHeroShow',x.fxHeroShow,[['on','تظهر'],['off','مخفية']])}
+    <img class="hero home" src="${esc(src(x.hero)||HERO)}" alt="معاينة الصورة العليا">
+    ${rng('ارتفاع الصورة','fxHeroH',x.fxHeroH,100,420)}${pick('طريقة العرض','fxHeroFit',x.fxHeroFit,[['contain','الصورة كاملة'],['cover','تملي المكان (تنقص من الأطراف)']])}
+    ${pick('موضع الصورة','fxHeroPos',x.fxHeroPos,[['top','فوق'],['center','وسط'],['bottom','جوه']])}${imgField('تبديل الصورة','hero',x.hero)}
+    <h2>الأيقونات</h2>${rng('قياس «المميزة» و«الأكثر طلباً»','fxSmall',x.fxSmall,25,48)}
+    <p class="mu">قياس كل مطعم تتحكم بيه من «المطاعم والوجبات».</p>${pick('شكل الأيقونات','fxShape',x.fxShape,[['round','حواف ناعمة'],['circle','دائرية'],['square','مربعة']])}
     ${pick('حركة الأيقونات','fxAnim',x.fxAnim,[['none','بدون'],['fade','ظهور تدريجي'],['up','صعود'],['pop','قفزة'],['pulse','نبض مستمر']])}
     <h2>العنوان المتحرك</h2>${inp('النص (فارغ = ما يظهر)','fxTitle',x.fxTitle,'placeholder="اطلب من جايك.. خلي الجوع يتحسر"')}
     <button class="pri full" id="saveFx" style="margin-top:12px">✓ حفظ التأثيرات</button><button class="full" id="resetFx" style="margin-top:8px">رجّع الشكل الأصلي</button>
@@ -433,6 +495,9 @@ function wireAdmin(){
     on('saveFx2',()=>$('saveFx').click());on('saveFx3',()=>$('saveFx').click());on('rec',record);on('hear',()=>{keepForm();awafi()});on('noSound',()=>{keepForm();sdraft.fxSoundData='';render()});
     on('fxNewRest',()=>{tabName='rests';sdraft=null;draft={id:uid('r'),order:Date.now(),name:'',phone:'',items:[]};render();scrollTo(0,0)});
     $('fxPick').onchange=()=>{const r=rests.find(x=>x.id===$('fxPick').value);if(!r)return;tabName='rests';sdraft=null;draft=structuredClone(r);draft.items.push({id:uid('i'),name:'',price:0,img:'',_open:true});render();$$('details[data-i]').at(-1).scrollIntoView()}}
+  $$('[data-size]').forEach(e=>e.oninput=()=>{const box=e.closest('.card');box.querySelector('.pct').textContent=e.value+'%';box.querySelector('.mini').style.width=e.value+'%'});
+  on('saveSizes',async()=>{const v=Object.fromEntries($$('[data-size]').map(e=>[e.dataset.size,+e.value]));if(await publish(rests.map(r=>({...r,size:v[r.id]||r.size})),site))render()});
+  on('move',async()=>{if(await publish(rests,site))render()});
   on('logout',()=>{raw.del('jaykToken');token='';authed=false;render()});
   on('newRest',()=>{draft={id:uid('r'),order:Date.now(),name:'',phone:'',items:[]};render()});
   $$('[data-edit]').forEach(b=>b.onclick=()=>{draft=structuredClone(rests.find(r=>r.id===b.dataset.edit));render()});
