@@ -65,12 +65,22 @@ details{border:1px solid var(--ln);border-radius:14px;padding:8px 12px}summary{c
 button.tile{width:96px;height:96px;flex-direction:column;overflow:hidden;font-size:13px;line-height:1.3;padding:6px;text-align:center}
 button.tile.circle{border-radius:50%}button.tile.square{border-radius:12px}
 .pic.art svg{width:94%;height:94%;fill:initial;stroke:none;stroke-width:1;stroke-linecap:butt}
+#hunger{margin-inline-start:auto;display:flex;align-items:center;gap:6px;background:var(--tile);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+#hunger b{font-size:24px;display:inline-block}#hunger i{font-style:normal}
+#scoot{position:fixed;left:0;bottom:calc(140px + env(safe-area-inset-bottom));font-size:44px;pointer-events:none;z-index:4}
+#wheel{width:150px;height:150px;margin:auto;border-radius:50%;border:8px solid var(--g);display:flex;align-items:center;justify-content:center;font-size:56px;background:conic-gradient(var(--tile) 25%,var(--w) 0 50%,var(--tile) 0 75%,var(--w) 0)}
+#won{text-align:center;font-weight:800;min-height:52px}
+@keyframes drive{from{transform:translateX(100vw)}to{transform:translateX(-80px)}}
+@keyframes spin{to{transform:rotate(1440deg)}}
+@keyframes shake{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:no-preference){#scoot{animation:drive 1.6s linear both}#wheel.go{animation:spin 1.8s cubic-bezier(.2,.7,.2,1)}#hunger.hit b{animation:shake .25s 3}}
+@media (prefers-reduced-motion:reduce){#scoot{display:none}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="gPlate" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f1f3f6"/><stop offset="1" stop-color="#b9c0ca"/></radialGradient><radialGradient id="gMeat" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d98a4a"/><stop offset=".55" stop-color="#9a4a1c"/><stop offset="1" stop-color="#4d1f08"/></radialGradient><radialGradient id="gFala" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e0a94c"/><stop offset=".55" stop-color="#a8661a"/><stop offset="1" stop-color="#5a300a"/></radialGradient><radialGradient id="gKubba" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f0b565"/><stop offset=".55" stop-color="#c0731f"/><stop offset="1" stop-color="#6b360a"/></radialGradient><radialGradient id="gChick" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#e0861f"/><stop offset="1" stop-color="#8a3f05"/></radialGradient><radialGradient id="gFish" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#bfeaff"/><stop offset=".55" stop-color="#3a93c9"/><stop offset="1" stop-color="#12486e"/></radialGradient><radialGradient id="gLeaf" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#a8e063"/><stop offset=".55" stop-color="#4a9d2a"/><stop offset="1" stop-color="#1f5a12"/></radialGradient><radialGradient id="gTom" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a75"/><stop offset=".55" stop-color="#e0301e"/><stop offset="1" stop-color="#8c1208"/></radialGradient><radialGradient id="gSteel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#b9c2cc"/><stop offset="1" stop-color="#6b7480"/></radialGradient></defs></svg>
 <div class="wrap">
-<header><span class="logo">جايك</span><span class="mu">خلي الجوع يتحسر 🛵</span></header>
+<header><span class="logo">جايك</span><span class="mu">خلي الجوع يتحسر 🛵</span><span id="hunger" hidden><b></b><i></i></span></header>
 <div id="ticker" hidden><span></span></div>
 <main id="app"><p class="mu">دا نحمّل…</p></main>
 </div>
@@ -152,7 +162,7 @@ const restCard=r=>`<a class="rest card" href="#r/${esc(r.id)}">${pic(r.photo,r.n
 const section=(title,list)=>list.length?`<h2>${title}</h2><div class="grid">${list.map(restCard).join('')}</div>`:'';
 const area=()=>raw.get('jaykArea')||'';
 const areaNames=()=>[...new Set([...(site.zones||[]).map(z=>z.name),...rests.map(r=>r.area).filter(Boolean)])];
-function drawNav(){const h=(location.hash.slice(1)||'home').split('/')[0],n=Object.values(cart).flat().reduce((a,l)=>a+l.qty,0);
+function drawNav(){hunger();const h=(location.hash.slice(1)||'home').split('/')[0],n=Object.values(cart).flat().reduce((a,l)=>a+l.qty,0);
   $('nav').innerHTML=[['home','الرئيسية','home'],['rests','المطاعم','store'],['orders','الطلبات','receipt'],['cart','السلة','cart'],['account','حسابي','user'],...(raw.get('jaykToken')?[['admin','اللوحة','gear']]:[])]
   .map(([k,t,i])=>`<a href="#${k}" ${h===k||(k==='rests'&&h==='r')?'aria-current="page"':''}>${ic(i)}${t}${k==='cart'&&n?`<span class="badge">${n}</span>`:''}</a>`).join('')}
 
@@ -174,7 +184,7 @@ async function install(){
 addEventListener('click',e=>{if(e.target.closest('[data-install]'))install()});
 
 /* ---------- التأثيرات ---------- */
-const FX={fxSearch:'rect',fxArea:'rect',fxSound:'on',fxBrand:'#15803D',fxTile:'#ECFDF3',fxShape:'round',fxAnim:'none',fxTitle:''};
+const FX={fxSearch:'rect',fxArea:'rect',fxSound:'on',fxHunger:'on',fxWheel:'on',fxScoot:'on',fxBrand:'#15803D',fxTile:'#ECFDF3',fxShape:'round',fxAnim:'none',fxTitle:''};
 const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
 const lum=c=>{const n=parseInt(c.slice(1),16),f=x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
 function applyFx(o){const x={...FX,...o},g=hex(x.fxBrand,FX.fxBrand),t=hex(x.fxTile,FX.fxTile),r=document.documentElement,set=(k,v)=>r.style.setProperty(k,v);
@@ -197,6 +207,25 @@ async function record(){
     r.start();$('rec').textContent='⏹ أوقف التسجيل';setTimeout(()=>{if(r.state==='recording')r.stop()},3000)}
   catch(e){rec=null;toast('ما گدرنا نفتح المايك. اسمح للموقع باستخدامه.',true)}}
 
+/* ---------- أبو الجوع ودراجة جايك والدولاب ---------- */
+const fxOn=k=>({...FX,...site})[k]==='on';
+const HUNGER=[['😎','أبو الجوع مرتاح'],['😟','الجوع خاف'],['😢','الجوع ضعف'],['😵','الجوع انهار']];
+let beaten=false,lastMood=-1;
+function hunger(){const e=$('hunger');e.hidden=!fxOn('fxHunger');
+  const n=Object.values(cart).flat().reduce((a,l)=>a+l.qty,0);if(n)beaten=false;
+  const m=beaten?4:Math.min(n,3);if(m===lastMood)return;lastMood=m;const [f,t]=m===4?['😭','الجوع تحسّر!']:HUNGER[m];
+  e.children[0].textContent=f;e.children[1].textContent=t;e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}
+function horn(){if({...FX,...site}.fxSound!=='on')return;try{const c=new (window.AudioContext||window.webkitAudioContext)();
+  [0,.18].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=520;g.gain.value=.05;o.connect(g);g.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.12)});setTimeout(()=>c.close(),600)}catch(e){}}
+function scoot(){if(!fxOn('fxScoot'))return;$('scoot')?.remove();const d=document.createElement('div');d.id='scoot';d.setAttribute('aria-hidden','true');d.textContent='🛵';d.onanimationend=()=>d.remove();document.body.append(d)}
+const dishes=()=>rests.filter(isOpen).flatMap(r=>r.items.filter(i=>!i.hidden&&i.name).map(i=>({r,i})));
+function wheel(){const d=$('dlg');let busy=false;
+  d.innerHTML=`<form method="dialog" class="stack"><h2 style="margin:0;text-align:center">شتاكل اليوم؟</h2><div id="wheel" aria-hidden="true">🍽️</div><p id="won" aria-live="polite">دوّر وخلي الحظ يختار</p><button type="button" class="pri" id="spin">دوّر الدولاب</button><button type="button" class="pri" id="take" hidden>أضفها للسلة</button><button>إغلاق</button></form>`;
+  $('spin').onclick=()=>{const all=dishes();if(busy||!all.length)return;busy=true;const win=all[Math.random()*all.length|0],w=$('wheel');$('take').hidden=true;$('won').textContent='دا يدور…';w.classList.remove('go');void w.offsetWidth;w.classList.add('go');
+    setTimeout(()=>{busy=false;if(!$('won'))return;$('won').textContent=`${win.i.name} من ${win.r.name}`;$('spin').textContent='دوّر مرة ثانية';$('take').hidden=false;$('take').onclick=()=>{d.close();addDialog(win.r,win.i)}},1800)};
+  d.showModal()}
+addEventListener('click',e=>{if(e.target.closest('[data-wheel]'))wheel()});
+
 /* ---------- صفحات الزبون ---------- */
 function field(kind,shape,label,control){
   if(shape==='hidden')return '';
@@ -216,6 +245,7 @@ home(){const a=area(),offers=rests.flatMap(r=>r.items.filter(i=>!i.hidden&&i.sal
   ${site.banner?`<div class="banner">${esc(site.banner)}</div>`:''}
   ${site.open===false?'<p class="card err">الطلب متوقف حالياً، نرجع نستقبل طلباتكم قريباً.</p>':''}
   <p class="mu" style="text-align:center">${esc(site.tagline)}</p>${installCard()}
+  ${fxOn('fxWheel')&&dishes().length?'<button class="pri full" data-wheel style="margin-top:10px">🎡 شتاكل اليوم؟</button>':''}
   <div class="tools">${(()=>{const x={...FX,...site};return field('q',x.fxSearch,'بحث','<label for="q">ابحث عن مطعم أو أكلة</label>'+searchControl())+field('area',x.fxArea,'منطقتك','<label for="area">منطقتك</label>'+areaControl())})()}</div>
   ${cats.length?`<h2>تصنيفات الطعام</h2><div class="chips">${cats.map(c=>`<button data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
   <div id="results"></div><div id="sections">
@@ -276,7 +306,7 @@ function addDialog(r,i){const d=$('dlg');let n=1;
   const step=k=>{n=Math.max(1,n+k);$('dq').textContent=n};$('up').onclick=()=>step(1);$('down').onclick=()=>step(-1);
   $('doAdd').onclick=()=>{const size=$$('[name=size]:checked',d)[0]?.value||'',adds=$$('[name=add]:checked',d).map(x=>x.value),note=$('lnote').value.trim(),key=JSON.stringify([i.id,size,adds,note]);
     const a=cart[r.id]||(cart[r.id]=[]),l=a.find(x=>x.key===key);if(l)l.qty+=n;else a.push({key,item:i.id,size,adds,note,qty:n});
-    saveCart();d.close();render();toast('انضافت إلى السلة ✓')};
+    saveCart();d.close();render();scoot();toast('تدلل ✓ انضافت للسلة')};
   d.showModal()}
 
 function wireCheckout(id){const r=rests.find(x=>x.id===id);if(!r||!$('confirm'))return;
@@ -305,9 +335,9 @@ function wireCheckout(id){const r=rests.find(x=>x.id===id);if(!r||!$('confirm'))
       ...ls.map(l=>`• ${l.label} × ${l.qty}\n  ${l.unknown?'السعر يتأكد':money(l.unit*l.qty)}${l.note?'\n  ملاحظة: '+l.note:''}`),'',
       `المجموع: ${money(sum)}`,`أجور التوصيل: ${z?money(z.fee):'تتأكد على واتساب'}`,`الإجمالي: ${money(total)}${z?'':' + التوصيل'}`,'',`ملاحظات الزبون: ${v.notes||'لا توجد'}`,'','جايك.. خلي الجوع يتحسر.'].join('\n');
     const url='https://wa.me/'+(wa(r.phone)||wa(site.phone)||WHATSAPP)+'?text='+encodeURIComponent(text);
-    $('again').href=url;$('after').hidden=false;window.open(url,'_blank','noopener');
+    $('again').href=url;$('after').hidden=false;window.open(url,'_blank','noopener');scoot();horn();
     $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text);toast('انتسخ ✓')}catch(e){toast('ما انتسخ.',true)}};
-    $('sent').onclick=()=>{store.set('jaykMine',[{rest:r.name,total,text,date:new Date().toLocaleDateString('en-CA')},...store.get('jaykMine',[])].slice(0,30));delete cart[id];saveCart();location.hash='orders'};
+    $('sent').onclick=()=>{store.set('jaykMine',[{rest:r.name,total,text,date:new Date().toLocaleDateString('en-CA')},...store.get('jaykMine',[])].slice(0,30));delete cart[id];beaten=true;saveCart();scoot();toast('خلي الجوع يتحسر 😭 عوافي مقدماً');location.hash='orders'};
   }}
 
 /* ---------- لوحة التحكم ---------- */
@@ -377,6 +407,8 @@ views.admin=()=>{
     <button class="full" id="rec" style="margin-top:8px">🎙 سجّل «عوافي» بصوتك</button><button class="full" id="hear" style="margin-top:8px">▶ اسمع الصوت</button>
     ${x.fxSoundData?'<button class="red full" id="noSound" style="margin-top:8px">احذف التسجيل</button>':''}
     <button class="pri full" id="saveFx2" style="margin-top:8px">✓ حفظ التأثيرات</button>
+    <h2>حركات جايك</h2>${[['أبو الجوع','fxHunger'],['دولاب «شتاكل اليوم؟»','fxWheel'],['دراجة جايك','fxScoot']].map(([t,k])=>pick(t,k,x[k],[['on','يشتغل'],['off','بدون']])).join('')}
+    <button class="pri full" id="saveFx3" style="margin-top:8px">✓ حفظ التأثيرات</button>
     <h2>المطاعم والأكلات</h2><button class="full" id="fxNewRest">+ مطعم جديد</button>
     <label>أضف أكلة إلى مطعم<select id="fxPick"><option value="">— اختر المطعم —</option>${rests.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></label></div>`}
   return h};
@@ -394,7 +426,7 @@ function wireAdmin(){
   if($('resetFx')){$$('#sform [data-k]').forEach(e=>e.addEventListener('input',()=>{keepForm();applyFx(sdraft)}));
     on('saveFx',async()=>{keepForm();if(await publish(rests,{...sdraft})){sdraft=null;render()}});
     on('resetFx',()=>{sdraft={...(sdraft||site),...FX};render();toast('دوس حفظ حتى يثبت.')});
-    on('saveFx2',()=>$('saveFx').click());on('rec',record);on('hear',()=>{keepForm();awafi()});on('noSound',()=>{keepForm();sdraft.fxSoundData='';render()});
+    on('saveFx2',()=>$('saveFx').click());on('saveFx3',()=>$('saveFx').click());on('rec',record);on('hear',()=>{keepForm();awafi()});on('noSound',()=>{keepForm();sdraft.fxSoundData='';render()});
     on('fxNewRest',()=>{tabName='rests';sdraft=null;draft={id:uid('r'),order:Date.now(),name:'',phone:'',items:[]};render();scrollTo(0,0)});
     $('fxPick').onchange=()=>{const r=rests.find(x=>x.id===$('fxPick').value);if(!r)return;tabName='rests';sdraft=null;draft=structuredClone(r);draft.items.push({id:uid('i'),name:'',price:0,img:'',_open:true});render();$$('details[data-i]').at(-1).scrollIntoView()}}
   on('logout',()=>{raw.del('jaykToken');token='';authed=false;render()});
