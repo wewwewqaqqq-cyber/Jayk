@@ -64,9 +64,11 @@ details{border:1px solid var(--ln);border-radius:14px;padding:8px 12px}summary{c
 .tools .wide{flex:1 1 100%}
 button.tile{width:96px;height:96px;flex-direction:column;overflow:hidden;font-size:13px;line-height:1.3;padding:6px;text-align:center}
 button.tile.circle{border-radius:50%}button.tile.square{border-radius:12px}
+.pic.art svg{width:94%;height:94%;fill:initial;stroke:none;stroke-width:1;stroke-linecap:butt}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="gPlate" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f1f3f6"/><stop offset="1" stop-color="#b9c0ca"/></radialGradient><radialGradient id="gMeat" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d98a4a"/><stop offset=".55" stop-color="#9a4a1c"/><stop offset="1" stop-color="#4d1f08"/></radialGradient><radialGradient id="gFala" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e0a94c"/><stop offset=".55" stop-color="#a8661a"/><stop offset="1" stop-color="#5a300a"/></radialGradient><radialGradient id="gKubba" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f0b565"/><stop offset=".55" stop-color="#c0731f"/><stop offset="1" stop-color="#6b360a"/></radialGradient><radialGradient id="gChick" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#e0861f"/><stop offset="1" stop-color="#8a3f05"/></radialGradient><radialGradient id="gFish" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#bfeaff"/><stop offset=".55" stop-color="#3a93c9"/><stop offset="1" stop-color="#12486e"/></radialGradient><radialGradient id="gLeaf" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#a8e063"/><stop offset=".55" stop-color="#4a9d2a"/><stop offset="1" stop-color="#1f5a12"/></radialGradient><radialGradient id="gTom" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a75"/><stop offset=".55" stop-color="#e0301e"/><stop offset="1" stop-color="#8c1208"/></radialGradient><radialGradient id="gSteel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#b9c2cc"/><stop offset="1" stop-color="#6b7480"/></radialGradient></defs></svg>
 <div class="wrap">
 <header><span class="logo">جايك</span><span class="mu">خلي الجوع يتحسر 🛵</span></header>
 <div id="ticker" hidden><span></span></div>
@@ -109,7 +111,20 @@ const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/data.json`;
 let rests=[],site={},loaded=false;
 const norm=d=>{rests=(d.rests||[]).map(r=>({...r,items:r.items||[]})).sort((a,b)=>a.order-b.order);site={tagline:'توصيل داخل النجف الأشرف',banner:'',phone:WHATSAPP,open:true,hero:'',zones:[],...d.site}};
 const src=v=>{v=v||'';if(v.startsWith('builtin:'))return PICS[v.slice(8)]||'';return /^(data:image\/|https:\/\/)/.test(v)?v:''};
-const pic=(v,alt,icon,cls='')=>src(v)?`<img class="pic ${cls}" src="${esc(src(v))}" alt="${esc(alt)}" loading="lazy">`:`<div class="pic ${cls}" aria-hidden="true">${icon?esc(icon):ic('store')}</div>`;
+const E=(x,y,rx,ry,f,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${f})" transform="rotate(${r} ${x} ${y})"/>`;
+const shine=(x,y,r=-30)=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="2.5" fill="#fff" opacity=".55" transform="rotate(${r} ${x} ${y})"/>`;
+const leaf=(x,y,r)=>E(x,y,11,5.5,'gLeaf',r),tom=(x,y)=>E(x,y,7,7,'gTom')+shine(x-2,y-3);
+const skewer=y=>`<path d="M14 ${y+14}L106 ${y-14}" stroke="#8d96a3" stroke-width="2.5" stroke-linecap="round"/>`+[[38,7],[57,1],[76,-5]].map(([x,d])=>E(x,y+d,14,8,'gMeat',-17)+shine(x-3,y+d-3,-17)).join('');
+const ART={
+kebab:skewer(50)+skewer(70)+leaf(28,80,-30)+tom(94,70),
+falafel:leaf(26,66,-35)+leaf(96,66,35)+[[45,66],[75,66],[60,45]].map(([x,y])=>E(x,y,18,17,'gFala')+shine(x-5,y-8)+`<path d="M${x-7} ${y+4}h2M${x+5} ${y-1}h2M${x} ${y+9}h2" stroke="#5a300a" stroke-width="3" stroke-linecap="round"/>`).join(''),
+kubba:leaf(30,80,-20)+[[44,60,-35],[76,62,35]].map(([x,y,r])=>`<path transform="rotate(${r} ${x} ${y})" d="M${x} ${y-30}C${x+24} ${y-12} ${x+20} ${y+16} ${x} ${y+26}C${x-20} ${y+16} ${x-24} ${y-12} ${x} ${y-30}Z" fill="url(#gKubba)"/>`+shine(x-6,y-8,-60)).join('')+tom(92,84),
+chicken:leaf(30,78,-30)+`<path d="M70 58l20-20" stroke="#f6ead8" stroke-width="10" stroke-linecap="round"/>`+E(90,32,7,7,'gPlate')+E(98,40,7,7,'gPlate')+E(52,66,31,24,'gChick',-40)+shine(42,52,-40)+tom(88,80),
+fish:`<path d="M86 60l22-20q-5 20 0 40Z" fill="url(#gFish)"/>`+E(54,60,39,21,'gFish')+`<path d="M44 42q14 18 0 36" fill="none" stroke="#0f3f60" stroke-width="2"/><circle cx="30" cy="54" r="5" fill="#fff"/><circle cx="29" cy="54" r="2.6" fill="#111"/>`+shine(54,49,0)+E(86,86,10,8,'gLeaf')+E(34,86,11,7,'gChick'),
+dish:E(60,76,40,6,'gSteel')+`<path d="M24 74a36 34 0 0 1 72 0Z" fill="url(#gSteel)"/>`+E(60,38,6,5,'gSteel')+shine(46,54,-40)};
+const kindOf=t=>/دجاج|فروج/.test(t)?'chicken':/سمك|أسماك|اسماك/.test(t)?'fish':/فلافل/.test(t)?'falafel':/كبة|كبه/.test(t)?'kubba':/كباب|مشاوي|تكة|لحم/.test(t)?'kebab':'dish';
+const art=(text,cls)=>`<div class="pic art ${cls}" aria-hidden="true"><svg viewBox="0 0 120 120"><ellipse cx="60" cy="104" rx="46" ry="7" fill="#000" opacity=".18"/>${E(60,62,55,46,'gPlate')}<ellipse cx="60" cy="61" rx="43" ry="35" fill="none" stroke="#c9ced6" stroke-width="1.5"/>${ART[kindOf(text)]}</svg></div>`;
+const pic=(v,alt,icon,cls='')=>src(v)?`<img class="pic ${cls}" src="${esc(src(v))}" alt="${esc(alt)}" loading="lazy">`:art(alt+' '+(icon||''),cls);
 const nowMin=()=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Baghdad',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number);return h*60+m};
 const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 function isOpen(r){if(site.open===false||r.paused)return false;if(!r.from||!r.to||r.from===r.to)return true;const n=nowMin(),a=mins(r.from),b=mins(r.to);return a<b?n>=a&&n<b:n>=a||n<b}
@@ -231,12 +246,12 @@ cart(){const dropped=prune(),ids=Object.keys(cart);
   ${isOpen(r)?`<a class="btn pri full" href="#checkout/${esc(id)}">إكمال الطلب</a>`:'<p class="err">المطعم مغلق حالياً. سلتك محفوظة.</p>'}</div>`}).join('')}</div>`},
 checkout(id){const r=rests.find(x=>x.id===id),ls=linesOf(id);if(!r||!ls.length)return '<p>ماكو طلب.</p><a class="btn" href="#cart">السلة</a>';
   const c=store.get('jaykMe',{}),zones=site.zones||[];
-  const f=(k,t,extra='',tag='input')=>`<label for="f_${k}">${t}</label>${tag==='input'?`<input id="f_${k}" ${extra} value="${esc(c[k]||'')}">`:`<textarea id="f_${k}" rows="2">${esc(k==='notes'?'':c[k]||'')}</textarea>`}<div class="err" id="e_${k}"></div>`;
+  const f=(k,t,extra='',tag='input')=>`<label for="f_${k}">${t}</label>${tag==='input'?`<input id="f_${k}" ${extra} value="${esc(c[k]||'')}">`:`<textarea id="f_${k}" rows="2" ${extra}>${esc(k==='notes'?'':c[k]||'')}</textarea>`}<div class="err" id="e_${k}"></div>`;
   return `<h1>بيانات التوصيل</h1><p class="mu">${esc(r.name)}</p>
-  ${f('name','الاسم','autocomplete="name"')}${f('phone','رقم الهاتف','type="tel" inputmode="tel" autocomplete="tel" placeholder="07XXXXXXXXX"')}
-  ${f('gov','المحافظة','readonly').replace('value=""','value="النجف الأشرف"')}
-  <label for="f_area">المنطقة</label>${zones.length?`<select id="f_area"><option value="">اختر المنطقة</option>${zones.map(z=>`<option ${(c.area||area())===z.name?'selected':''}>${esc(z.name)}</option>`).join('')}</select>`:`<input id="f_area" value="${esc(c.area||area())}">`}<div class="err" id="e_area"></div>
-  ${f('addr','العنوان التفصيلي','','t')}${f('mark','أقرب نقطة دالة')}${f('notes','ملاحظات إضافية (اختياري)','','t')}
+  ${f('name','اسم الزبون','autocomplete="name"')}${f('phone','رقم الموبايل','type="tel" inputmode="tel" autocomplete="tel" placeholder="07XXXXXXXXX"')}
+  ${f('addr','الموقع','placeholder="اكتب عنوانك أو اضغط الزر"','t')}<button class="full" id="gps" style="margin-top:6px">📍 حدد موقعي</button>
+  ${f('notes','ملاحظات (اختياري)','','t')}
+  ${zones.length?`<div class="note" style="margin-top:12px"><b>أسعار التوصيل</b>${zones.map(z=>`<div>${esc(z.name)}${z.fee?' · '+money(z.fee):''}</div>`).join('')}</div>`:''}
   <div class="card" id="totals" style="margin-top:12px"></div>
   <button class="pri full" id="confirm" style="margin-top:10px">تأكيد الطلب وإرساله على واتساب</button>
   <div id="after" class="card stack" hidden style="margin-top:10px"><p><b>اضغط «إرسال» داخل واتساب.</b> سلتك باقية لحد ما تأكد.</p>
@@ -245,7 +260,7 @@ orders(){const o=store.get('jaykMine',[]);return `<h1>طلباتي</h1><p class=
   <div class="stack">${o.map(x=>`<details><summary>${esc(x.rest)} · ${esc(x.date)} · ${money(x.total)}</summary><p style="white-space:pre-wrap">${esc(x.text)}</p></details>`).join('')||'<p class="mu">بعد ماكو طلبات.</p>'}</div>`},
 account(){const c=store.get('jaykMe',{});return `<h1>حسابي</h1><p class="mu">معلوماتك محفوظة على جهازك فقط.</p>
   <label for="a_name">الاسم</label><input id="a_name" value="${esc(c.name||'')}"><label for="a_phone">رقم الهاتف</label><input id="a_phone" type="tel" value="${esc(c.phone||'')}">
-  <label for="a_addr">العنوان</label><textarea id="a_addr" rows="2">${esc(c.addr||'')}</textarea><label for="a_mark">أقرب نقطة دالة</label><input id="a_mark" value="${esc(c.mark||'')}">
+  <label for="a_addr">الموقع</label><textarea id="a_addr" rows="2">${esc(c.addr||'')}</textarea>
   <button class="pri full" id="saveMe" style="margin-top:12px">حفظ</button><button class="red full" id="wipe" style="margin-top:8px">مسح معلوماتي</button>
   ${installCard()}<h2>تواصل ويا جايك</h2><a class="btn full" target="_blank" rel="noopener" href="https://wa.me/${wa(site.phone)||WHATSAPP}">واتساب جايك</a>
   <a class="btn full" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${wa(site.phone)||WHATSAPP}?text=${encodeURIComponent('هذا موقعي للتوصيل')}">أرسل موقعك على واتساب</a><p class="mu">داخل واتساب: 📎 ثم «الموقع».</p>`}
@@ -265,25 +280,28 @@ function addDialog(r,i){const d=$('dlg');let n=1;
   d.showModal()}
 
 function wireCheckout(id){const r=rests.find(x=>x.id===id);if(!r||!$('confirm'))return;
-  const zone=()=>(site.zones||[]).find(z=>z.name===$('f_area').value);
-  const totals=()=>{const ls=linesOf(id),sum=ls.reduce((a,l)=>a+l.qty*l.unit,0),z=zone();
+  const totals=()=>{const ls=linesOf(id),sum=ls.reduce((a,l)=>a+l.qty*l.unit,0),z=null;
     $('totals').innerHTML=`${ls.map(l=>`<div class="line between"><span>${esc(l.label)} × ${l.qty}</span><span>${l.unknown?'يتأكد':money(l.unit*l.qty)}</span></div>`).join('')}<hr>
     <div class="line between"><span>المجموع</span><span>${money(sum)}</span></div><div class="line between"><span>أجور التوصيل</span><span>${z?money(z.fee):'تتأكد على واتساب'}</span></div>
     <div class="line between"><b>الإجمالي</b><b>${money(sum+(z?z.fee:0))}${z?'':' + التوصيل'}</b></div>`};
   totals();
-  const ids=['name','phone','gov','area','addr','mark','notes'];
+  const ids=['name','phone','addr','notes'];
   ids.forEach(k=>$('f_'+k).addEventListener('input',()=>{$('f_'+k).classList.remove('bad');$('e_'+k).textContent='';$('after').hidden=true;totals()}));
+  $('gps').onclick=()=>{if(!navigator.geolocation){toast('هاتفك ما يدعم تحديد الموقع. اكتب العنوان.',true);return}
+    toast('دا نحدد موقعك…');navigator.geolocation.getCurrentPosition(p=>{const e=$('f_addr');if(!e)return;const link='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);
+      e.value=[e.value.replace(/https:\/\/maps\.google\.com\S*/g,'').trim(),link].filter(Boolean).join('\n');e.dispatchEvent(new Event('input'));toast('تحدد موقعك ✓')},
+      ()=>toast('ما گدرنا نحدد الموقع. اسمح بالوصول أو اكتب العنوان.',true),{enableHighAccuracy:true,timeout:15000})};
   $('confirm').onclick=()=>{
     if(!isOpen(r)){toast('المطعم مغلق حالياً.',true);return}
     const v=Object.fromEntries(ids.map(k=>[k,$('f_'+k).value.trim()]));let first;
-    const msg={name:'اكتب اسمك',phone:'اكتب رقم هاتفك',gov:'اكتب المحافظة',area:'حدد المنطقة',addr:'اكتب العنوان التفصيلي',mark:'اكتب أقرب نقطة دالة'};
+    const msg={name:'اكتب اسمك',phone:'اكتب رقم موبايلك',addr:'اكتب الموقع أو اضغط «حدد موقعي»'};
     for(const k in msg){let e=v[k]?'':msg[k];if(!e&&k==='phone'&&!validPhone(v.phone))e='رقم غير صحيح، مثال: 07801234567';
       $('f_'+k).classList.toggle('bad',!!e);$('f_'+k).setAttribute('aria-invalid',!!e);$('e_'+k).textContent=e;if(e&&!first)first=$('f_'+k)}
     if(first){first.focus();toast('أكمل الحقول المؤشرة بالأحمر',true);return}
     const ls=linesOf(id);if(!ls.length){location.hash='cart';return}
-    store.set('jaykMe',{name:v.name,phone:v.phone,area:v.area,addr:v.addr,mark:v.mark});
-    const sum=ls.reduce((a,l)=>a+l.qty*l.unit,0),z=zone(),total=sum+(z?z.fee:0);
-    const text=['طلب جديد عن طريق جايك 🛵','',`اسم المطعم: ${r.name}`,`اسم الزبون: ${v.name}`,`رقم الهاتف: ${v.phone}`,`المنطقة: ${v.gov} - ${v.area}`,`العنوان: ${v.addr}`,`أقرب نقطة دالة: ${v.mark}`,'','تفاصيل الطلب:',
+    store.set('jaykMe',{name:v.name,phone:v.phone,addr:v.addr});
+    const sum=ls.reduce((a,l)=>a+l.qty*l.unit,0),z=null,total=sum;
+    const text=['طلب جديد عن طريق جايك 🛵','',`اسم المطعم: ${r.name}`,`اسم الزبون: ${v.name}`,`رقم الموبايل: ${v.phone}`,`الموقع: ${v.addr}`,'','تفاصيل الطلب:',
       ...ls.map(l=>`• ${l.label} × ${l.qty}\n  ${l.unknown?'السعر يتأكد':money(l.unit*l.qty)}${l.note?'\n  ملاحظة: '+l.note:''}`),'',
       `المجموع: ${money(sum)}`,`أجور التوصيل: ${z?money(z.fee):'تتأكد على واتساب'}`,`الإجمالي: ${money(total)}${z?'':' + التوصيل'}`,'',`ملاحظات الزبون: ${v.notes||'لا توجد'}`,'','جايك.. خلي الجوع يتحسر.'].join('\n');
     const url='https://wa.me/'+(wa(r.phone)||wa(site.phone)||WHATSAPP)+'?text='+encodeURIComponent(text);
@@ -345,7 +363,7 @@ views.admin=()=>{
     <div class="stack" style="margin-top:8px">${list.map(o=>`<div class="card"><p><b>${esc(o.rest)}</b> · ${esc(o.day)}</p><p>${money(o.food)} + توصيل ${money(o.fee)} ${esc(o.note||'')}</p><select data-status="${esc(o.id)}" aria-label="حالة الطلب">${STATES.map(v=>`<option ${o.status===v||(o.status==='مستلم'&&v==='جديد')?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</div>`}
   const S=sdraft||site;
   if(tabName==='site')h+=`<div id="sform">${inp('الجملة تحت الصورة','tagline',S.tagline)}${inp('بانر العروض (فارغ = ما يظهر)','banner',S.banner)}${inp('رقم واتساب جايك','phone',S.phone,'inputmode="tel"')}
-    <label>مناطق التوصيل وأجورها: كل سطر «المنطقة = الأجرة»<textarea data-k="zones" rows="6" placeholder="اسم المنطقة = 2000">${esc((S.zones||[]).map(z=>z.name+' = '+z.fee).join('\n'))}</textarea></label>
+    <label>أسعار التوصيل، كل سعر بسطر (تظهر للزبون للاطلاع)<textarea data-k="zones" rows="6" placeholder="اسم المنطقة = 2000">${esc((S.zones||[]).map(z=>z.fee?z.name+' = '+z.fee:z.name).join('\n'))}</textarea></label>
     ${imgField('الصورة العليا','hero',S.hero)}${chk('استقبال الطلبات مفتوح','open',S.open!==false)}<button class="pri full" id="saveSite" style="margin-top:10px">حفظ</button></div>`;
   if(tabName==='fx'){const x={...FX,...S};h+=`<div id="sform"><h2>الألوان</h2>
     <label>لون الأزرار والموقع<input type="color" data-k="fxBrand" value="${hex(x.fxBrand,FX.fxBrand)}"></label>
@@ -424,7 +442,7 @@ function render(){
     $$('[data-q]',row).forEach(b=>b.onclick=()=>{a.find(l=>l.key===k).qty+=+b.dataset.q;saveCart();render()});
     $$('[data-del]',row).forEach(b=>b.onclick=()=>{cart[row.dataset.r]=a.filter(l=>l.key!==k);saveCart();render()})});
   if(name==='checkout')wireCheckout(decodeURIComponent(id));
-  if(name==='account'){$('saveMe').onclick=()=>{store.set('jaykMe',{...store.get('jaykMe',{}),name:$('a_name').value.trim(),phone:$('a_phone').value.trim(),addr:$('a_addr').value.trim(),mark:$('a_mark').value.trim()});toast('انحفظ ✓')};
+  if(name==='account'){$('saveMe').onclick=()=>{store.set('jaykMe',{...store.get('jaykMe',{}),name:$('a_name').value.trim(),phone:$('a_phone').value.trim(),addr:$('a_addr').value.trim()});toast('انحفظ ✓')};
     $('wipe').onclick=()=>{store.set('jaykMe',{});render();toast('انمسحت')}}
 }
 addEventListener('hashchange',()=>{$('dlg').close();draft=null;sdraft=null;render();scrollTo(0,0);if(location.hash==='#admin'&&token&&!authed&&loaded)login()});
