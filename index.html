@@ -127,6 +127,23 @@ function drawNav(){const h=(location.hash.slice(1)||'home').split('/')[0],n=Obje
   $('nav').innerHTML=[['home','الرئيسية','home'],['rests','المطاعم','store'],['orders','الطلبات','receipt'],['cart','السلة','cart'],['account','حسابي','user']]
   .map(([k,t,i])=>`<a href="#${k}" ${h===k||(k==='rests'&&h==='r')?'aria-current="page"':''}>${ic(i)}${t}${k==='cart'&&n?`<span class="badge">${n}</span>`:''}</a>`).join('')}
 
+/* ---------- أيقونة على الشاشة ---------- */
+let installEvt=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const installCard=()=>standalone()?'':'<button class="full" data-install style="margin-top:10px">'+ic('plus')+' ثبّت أيقونة جايك على موبايلك</button>';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+addEventListener('appinstalled',()=>{installEvt=null;toast('انضافت أيقونة جايك ✓')});
+if(location.hash!=='#admin'){const base=new URL('./',location.href).href,l=document.createElement('link');l.rel='manifest';
+  l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'جايك لتوصيل الطعام',short_name:'جايك',lang:'ar',dir:'rtl',id:base,start_url:base,scope:base,display:'standalone',background_color:'#ffffff',theme_color:'#15803D',icons:[{src:base+'icon-192.png',sizes:'192x192',type:'image/png'}]}));document.head.append(l)}
+async function install(){
+  if(installEvt){const e=installEvt;installEvt=null;e.prompt();return}
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),inApp=/FBAN|FBAV|Instagram/.test(ua);
+  const steps=inApp?['أنت داخل فيسبوك أو انستغرام. اضغط النقاط ⋯ أو ⋮','اختر «فتح في المتصفح»','بعدها اضغط زر التثبيت مرة ثانية']
+    :ios?['اضغط زر المشاركة (مربع وفوقه سهم). إذا ما شفته اضغط ⋯ أولاً','اختر «إضافة إلى الشاشة الرئيسية»','اضغط «إضافة»']
+    :['اضغط النقاط ⋮ أعلى المتصفح','اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»','اضغط «إضافة»'];
+  const d=$('dlg');d.innerHTML=`<form method="dialog" class="stack"><h2 style="margin:0">ثبّت جايك على موبايلك</h2><ol style="margin:0">${steps.map(t=>`<li>${t}</li>`).join('')}</ol><button class="pri">تمام</button></form>`;d.showModal()}
+addEventListener('click',e=>{if(e.target.closest('[data-install]'))install()});
+
 /* ---------- صفحات الزبون ---------- */
 let q='',cat='';
 const views={
@@ -135,7 +152,7 @@ home(){const a=area(),offers=rests.flatMap(r=>r.items.filter(i=>!i.hidden&&i.sal
   return `<img class="hero" src="${esc(src(site.hero)||HERO)}" alt="جايك، خلي الجوع يتحسر">
   ${site.banner?`<div class="banner">${esc(site.banner)}</div>`:''}
   ${site.open===false?'<p class="card err">الطلب متوقف حالياً، نرجع نستقبل طلباتكم قريباً.</p>':''}
-  <p class="mu" style="text-align:center">${esc(site.tagline)}</p>
+  <p class="mu" style="text-align:center">${esc(site.tagline)}</p>${installCard()}
   <label for="q">ابحث عن مطعم أو أكلة</label><input id="q" type="search" value="${esc(q)}" placeholder="مثال: كباب">
   <label for="area">منطقتك</label>${areaNames().length?`<select id="area"><option value="">كل المناطق</option>${areaNames().map(n=>`<option ${n===a?'selected':''}>${esc(n)}</option>`).join('')}</select>`:`<input id="area" value="${esc(a)}" placeholder="اكتب اسم منطقتك">`}
   ${cats.length?`<h2>تصنيفات الطعام</h2><div class="chips">${cats.map(c=>`<button data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
@@ -183,7 +200,7 @@ account(){const c=store.get('jaykMe',{});return `<h1>حسابي</h1><p class="mu
   <label for="a_name">الاسم</label><input id="a_name" value="${esc(c.name||'')}"><label for="a_phone">رقم الهاتف</label><input id="a_phone" type="tel" value="${esc(c.phone||'')}">
   <label for="a_addr">العنوان</label><textarea id="a_addr" rows="2">${esc(c.addr||'')}</textarea><label for="a_mark">أقرب نقطة دالة</label><input id="a_mark" value="${esc(c.mark||'')}">
   <button class="pri full" id="saveMe" style="margin-top:12px">حفظ</button><button class="red full" id="wipe" style="margin-top:8px">مسح معلوماتي</button>
-  <h2>تواصل ويا جايك</h2><a class="btn full" target="_blank" rel="noopener" href="https://wa.me/${wa(site.phone)||WHATSAPP}">واتساب جايك</a>
+  ${installCard()}<h2>تواصل ويا جايك</h2><a class="btn full" target="_blank" rel="noopener" href="https://wa.me/${wa(site.phone)||WHATSAPP}">واتساب جايك</a>
   <a class="btn full" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${wa(site.phone)||WHATSAPP}?text=${encodeURIComponent('هذا موقعي للتوصيل')}">أرسل موقعك على واتساب</a><p class="mu">داخل واتساب: 📎 ثم «الموقع».</p>`}
 };
 
