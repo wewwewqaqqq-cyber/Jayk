@@ -226,19 +226,14 @@ function applyFx(o){const x={...FX,...o},g=hex(x.fxBrand,FX.fxBrand),t=hex(x.fxT
 const rng=(label,key,val,min,max)=>`<label>${label}<input type="range" data-k="${key}" min="${min}" max="${max}" value="${num(val)}"></label>`;
 const pick=(label,key,val,opts)=>`<label>${label}<select data-k="${key}">${opts.map(([v,t])=>`<option value="${v}" ${v===val?'selected':''}>${t}</option>`).join('')}</select></label>`;
 
-/* ---------- صوت عوافي ---------- */
-function awafi(){const x={...FX,...(sdraft||site)};if(x.fxSound!=='on')return;
-  if(/^(data:audio\/|img\/)/.test(x.fxSoundData||'')){new Audio(src(x.fxSoundData)||x.fxSoundData).play().catch(()=>{});return}
-  if(window.speechSynthesis){const u=new SpeechSynthesisUtterance('عوافي');u.lang='ar-IQ';speechSynthesis.cancel();speechSynthesis.speak(u)}}
-addEventListener('click',e=>{if(e.target.closest('a.rest'))awafi()});
-let rec=null;
-async function record(){
-  if(rec){rec.stop();return}
-  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[],r=new MediaRecorder(stream,{audioBitsPerSecond:32000});rec=r;
-    r.ondataavailable=e=>parts.push(e.data);
-    r.onstop=()=>{rec=null;stream.getTracks().forEach(t=>t.stop());const f=new FileReader();f.onload=()=>{if(!sdraft)return;keepForm();sdraft.fxSoundData=f.result;render();toast('تسجّل الصوت. اسمعه وبعدين دوس حفظ.')};f.readAsDataURL(new Blob(parts,{type:r.mimeType.split(';')[0]}))};
-    r.start();$('rec').textContent='⏹ أوقف التسجيل';setTimeout(()=>{if(r.state==='recording')r.stop()},3000)}
-  catch(e){rec=null;toast('ما گدرنا نفتح المايك. اسمح للموقع باستخدامه.',true)}}
+/* ---------- نغمات الضغط: دو ره مي ---------- */
+const NOTES=[523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5];
+let ac=null,step=0;
+function note(){if({...FX,...(sdraft||site)}.fxSound!=='on')return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+    const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=NOTES[step++%NOTES.length];
+    g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.19)}catch(e){}}
+addEventListener('click',e=>{if(e.isTrusted&&e.target.closest('button,a,summary,select,input[type=checkbox],input[type=radio]'))note()},true);
 
 /* ---------- أبو الجوع ودراجة جايك والدولاب ---------- */
 const fxOn=k=>({...FX,...site})[k]==='on';
@@ -469,9 +464,7 @@ views.admin=()=>{
     <h2>العنوان المتحرك</h2>${inp('النص (فارغ = ما يظهر)','fxTitle',x.fxTitle,'placeholder="اطلب من جايك.. خلي الجوع يتحسر"')}
     <button class="pri full" id="saveFx" style="margin-top:12px">✓ حفظ التأثيرات</button><button class="full" id="resetFx" style="margin-top:8px">رجّع الشكل الأصلي</button>
     <h2>بحث ومنطقتك</h2>${[['بحث','fxSearch'],['منطقتك','fxArea']].map(([t,k])=>pick('شكل «'+t+'»',k,x[k],[['rect','مستطيل'],['square','مربع'],['circle','دائرة'],['hidden','مخفي']])).join('')}
-    <h2>صوت عوافي</h2>${pick('الصوت عند اختيار مطعم','fxSound',x.fxSound,[['on','يشتغل'],['off','بدون']])}
-    <button class="full" id="rec" style="margin-top:8px">🎙 سجّل «عوافي» بصوتك</button><button class="full" id="hear" style="margin-top:8px">▶ اسمع الصوت</button>
-    ${x.fxSoundData?'<button class="red full" id="noSound" style="margin-top:8px">احذف التسجيل</button>':''}
+    <h2>صوت الضغط</h2>${pick('نغمات دو ره مي عند كل ضغطة','fxSound',x.fxSound,[['on','تشتغل'],['off','بدون']])}
     <button class="pri full" id="saveFx2" style="margin-top:8px">✓ حفظ التأثيرات</button>
     <h2>حركات جايك</h2>${[['أبو الجوع','fxHunger'],['دولاب «شتاكل اليوم؟»','fxWheel'],['دراجة جايك','fxScoot']].map(([t,k])=>pick(t,k,x[k],[['on','يشتغل'],['off','بدون']])).join('')}
     <button class="pri full" id="saveFx3" style="margin-top:8px">✓ حفظ التأثيرات</button>
@@ -492,7 +485,7 @@ function wireAdmin(){
   if($('resetFx')){$$('#sform [data-k]').forEach(e=>e.addEventListener('input',()=>{keepForm();applyFx(sdraft)}));
     on('saveFx',async()=>{keepForm();if(await publish(rests,{...sdraft})){sdraft=null;render()}});
     on('resetFx',()=>{sdraft={...(sdraft||site),...FX};render();toast('دوس حفظ حتى يثبت.')});
-    on('saveFx2',()=>$('saveFx').click());on('saveFx3',()=>$('saveFx').click());on('rec',record);on('hear',()=>{keepForm();awafi()});on('noSound',()=>{keepForm();sdraft.fxSoundData='';render()});
+    on('saveFx2',()=>$('saveFx').click());on('saveFx3',()=>$('saveFx').click());
     on('fxNewRest',()=>{tabName='rests';sdraft=null;draft={id:uid('r'),order:Date.now(),name:'',phone:'',items:[]};render();scrollTo(0,0)});
     $('fxPick').onchange=()=>{const r=rests.find(x=>x.id===$('fxPick').value);if(!r)return;tabName='rests';sdraft=null;draft=structuredClone(r);draft.items.push({id:uid('i'),name:'',price:0,img:'',_open:true});render();$$('details[data-i]').at(-1).scrollIntoView()}}
   $$('[data-size]').forEach(e=>e.oninput=()=>{const box=e.closest('.card');box.querySelector('.pct').textContent=e.value+'%';box.querySelector('.mini').style.width=e.value+'%'});
