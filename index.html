@@ -96,6 +96,16 @@ input[type=range]{padding:0;border:0;accent-color:var(--g);background:none}
 .phone .mini .pic{font-size:14px;border-radius:calc(var(--rad) / 3)}
 :root[data-shape=square] :is(.pic,.card,button,.btn){border-radius:0}
 :root[data-shape=circle] a.rest .pic{border-radius:50%}
+.join{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border:1.5px solid #128C4B;border-radius:var(--rad);background:#fff;color:#111;text-decoration:none;font-size:14px;line-height:1.5}
+.join b,.join span span{display:block}.join span span{color:#0F7A41;font-weight:800;font-size:16px}
+.wab{width:46px;height:46px;flex:none;border-radius:50%;background:#128C4B;color:#fff;display:flex;align-items:center;justify-content:center}.wab svg{width:28px;height:28px}
+button.spinner{display:flex;flex-direction:column;width:100%;gap:8px;padding:12px;margin-top:10px;background:#fff;color:#111}
+.spinner b{font-size:18px;font-weight:800;color:#111}
+.disc{position:relative;display:block;width:132px;height:132px;border-radius:50%;border:6px solid var(--g);background:conic-gradient(#FFE08A 60deg,#fff 0 120deg,#FFE08A 0 180deg,#fff 0 240deg,#FFE08A 0 300deg,#fff 0)}
+.disc i{position:absolute;left:50%;top:50%;margin:-16px;width:32px;height:32px;line-height:32px;font-style:normal;font-size:24px}
+.disc i:nth-child(1){transform:translateY(-40px)}.disc i:nth-child(2){transform:translate(35px,-20px)}.disc i:nth-child(3){transform:translate(35px,20px)}.disc i:nth-child(4){transform:translateY(40px)}.disc i:nth-child(5){transform:translate(-35px,20px)}.disc i:nth-child(6){transform:translate(-35px,-20px)}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:no-preference){.disc{animation:turn 9s linear infinite}}
 </style>
 </head>
 <body>
@@ -233,7 +243,7 @@ function note(){if({...FX,...(sdraft||site)}.fxSound!=='on')return;
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
     const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=NOTES[step++%NOTES.length];
     g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.19)}catch(e){}}
-addEventListener('click',e=>{if(e.isTrusted&&e.target.closest('button,a,summary,select,input[type=checkbox],input[type=radio]'))note()},true);
+addEventListener('click',e=>{if(e.isTrusted&&!e.target.closest('[data-wheel],#spin,#confirm')&&e.target.closest('button,a,summary,select,input[type=checkbox],input[type=radio]'))note()},true);
 
 /* ---------- أبو الجوع ودراجة جايك والدولاب ---------- */
 const fxOn=k=>({...FX,...site})[k]==='on';
@@ -243,15 +253,19 @@ function hunger(){const e=$('hunger');e.hidden=!fxOn('fxHunger');
   const n=Object.values(cart).flat().reduce((a,l)=>a+l.qty,0);if(n)beaten=false;
   const m=beaten?4:Math.min(n,3);if(m===lastMood)return;lastMood=m;const [f,t]=m===4?['😭','الجوع تحسّر!']:HUNGER[m];
   e.children[0].textContent=f;e.children[1].textContent=t;e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}
-function horn(){if({...FX,...site}.fxSound!=='on')return;try{const c=new (window.AudioContext||window.webkitAudioContext)();
-  [0,.18].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=520;g.gain.value=.05;o.connect(g);g.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.12)});setTimeout(()=>c.close(),600)}catch(e){}}
+function tone(f,at,dur,type,vol){if({...FX,...site}.fxSound!=='on')return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+    const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+const chime=()=>[523.25,659.25,783.99,1046.5].forEach((f,k)=>tone(f,k*.16,k===3?1.2:.6,'sine',.07));
+const spinSound=()=>{for(let k=0,t=0;t<1.75;k++){tone(k%2?760:900,t,.05,'triangle',.06);t+=.05+.22*(t/1.8)**2}};
 function scoot(){if(!fxOn('fxScoot'))return;$('scoot')?.remove();const d=document.createElement('div');d.id='scoot';d.setAttribute('aria-hidden','true');d.textContent='🛵';d.onanimationend=()=>d.remove();document.body.append(d)}
 const dishes=()=>rests.filter(isOpen).flatMap(r=>r.items.filter(i=>!i.hidden&&i.name).map(i=>({r,i})));
 function wheel(){const d=$('dlg');let busy=false;
   d.innerHTML=`<form method="dialog" class="stack"><h2 style="margin:0;text-align:center">شتاكل اليوم؟</h2><div id="wheel" aria-hidden="true">🍽️</div><p id="won" aria-live="polite">دوّر وخلي الحظ يختار</p><button type="button" class="pri" id="spin">دوّر الدولاب</button><button type="button" class="pri" id="take" hidden>أضفها للسلة</button><button>إغلاق</button></form>`;
-  $('spin').onclick=()=>{const all=dishes();if(busy||!all.length)return;busy=true;const win=all[Math.random()*all.length|0],w=$('wheel');$('take').hidden=true;$('won').textContent='دا يدور…';w.classList.remove('go');void w.offsetWidth;w.classList.add('go');
+  $('spin').onclick=()=>{const all=dishes();if(busy||!all.length)return;busy=true;const win=all[Math.random()*all.length|0],w=$('wheel');$('take').hidden=true;$('won').textContent='دا يدور…';w.classList.remove('go');void w.offsetWidth;w.classList.add('go');spinSound();
     setTimeout(()=>{busy=false;if(!$('won'))return;$('won').textContent=`${win.i.name} من ${win.r.name}`;$('spin').textContent='دوّر مرة ثانية';$('take').hidden=false;$('take').onclick=()=>{d.close();addDialog(win.r,win.i)}},1800)};
-  d.showModal()}
+  d.showModal();$('spin').click()}
 addEventListener('click',e=>{if(e.target.closest('[data-wheel]'))wheel()});
 
 /* ---------- صفحات الزبون ---------- */
@@ -269,11 +283,14 @@ let q='',cat='';
 const views={
 home(){const a=area(),offers=rests.flatMap(r=>r.items.filter(i=>!i.hidden&&i.sale&&i.sale<i.price&&!(i.sizes||[]).length).map(i=>({r,i})));
   const cats=[...new Set(rests.flatMap(catsOf))];
-  return `${{...FX,...site}.fxHeroShow==='off'?'':`<img class="hero home" src="${esc(src(site.hero)||HERO)}" alt="جايك، خلي الجوع يتحسر">`}
+  return `  <a class="join" href="https://wa.me/${wa(site.phone)||WHATSAPP}?text=${encodeURIComponent('مرحبا جايك، أريد أضيف مشروعي')}" target="_blank" rel="noopener">
+  <span class="wab" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 8.5c0 4 2.5 6.5 6.500 6.500l1-1.6-2.3-1.1-1 1c-1.200-.5-2-1.3-2.500-2.500l1-1-1.100-2.300z"/></svg></span>
+  <span><b>لإضافة مطعمك أو صيدليتك أو مشروعك التجاري تواصلوا ويانا</b><span>واتساب: <bdi dir="ltr">${esc((wa(site.phone)||WHATSAPP).replace(/^964/,'0'))}</bdi></span></span></a>
+${{...FX,...site}.fxHeroShow==='off'?'':`<img class="hero home" src="${esc(src(site.hero)||HERO)}" alt="جايك، خلي الجوع يتحسر">`}
   ${site.banner?`<div class="banner">${esc(site.banner)}</div>`:''}
   ${site.open===false?'<p class="card err">الطلب متوقف حالياً، نرجع نستقبل طلباتكم قريباً.</p>':''}
-  <p class="mu" style="text-align:center">${esc(site.tagline)}</p>${installCard()}
-  ${fxOn('fxWheel')&&dishes().length?'<button class="pri full" data-wheel style="margin-top:10px">🎡 شتاكل اليوم؟</button>':''}
+  ${installCard()}
+  ${fxOn('fxWheel')&&dishes().length?'<button class="spinner" data-wheel><span class="disc" aria-hidden="true"><i>🍢</i><i>🍗</i><i>🐟</i><i>🧆</i><i>🍔</i><i>🍛</i></span><b>دوس هنا وراح نختارلك الأكلة 😎</b></button>':''}
   <div class="tools">${(()=>{const x={...FX,...site};return field('q',x.fxSearch,'بحث','<label for="q">ابحث عن مطعم أو أكلة</label>'+searchControl())+field('area',x.fxArea,'منطقتك','<label for="area">منطقتك</label>'+areaControl())})()}</div>
   ${cats.length?`<h2>تصنيفات الطعام</h2><div class="chips">${cats.map(c=>`<button data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
   <div id="results"></div><div id="sections">
@@ -364,7 +381,7 @@ function wireCheckout(id){const r=rests.find(x=>x.id===id);if(!r||!$('confirm'))
       ...ls.map(l=>`▫️ ${l.qty}× ${l.label} — ${l.unknown?'السعر يتأكد':money(l.unit*l.qty)}${l.note?' ('+l.note+')':''}`),'',
       `💰 *${money(total)}* + التوصيل`,...(v.notes?[`📝 ${v.notes}`]:[]),'','✅ للدلفري بعد التسليم:',ref].join('\n');
     const url='https://wa.me/'+(wa(r.phone)||wa(site.phone)||WHATSAPP)+'?text='+encodeURIComponent(text);
-    $('again').href=url;$('after').hidden=false;window.open(url,'_blank','noopener');scoot();horn();
+    $('again').href=url;$('after').hidden=false;window.open(url,'_blank','noopener');scoot();chime();
     $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text);toast('انتسخ ✓')}catch(e){toast('ما انتسخ.',true)}};
     $('sent').onclick=()=>{store.set('jaykMine',[{rest:r.name,total,text,date:new Date().toLocaleDateString('en-CA')},...store.get('jaykMine',[])].slice(0,30));delete cart[id];beaten=true;saveCart();scoot();toast('خلي الجوع يتحسر 😭 عوافي مقدماً');location.hash='orders'};
   }}
