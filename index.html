@@ -359,14 +359,31 @@ function wireCheckout(id){const r=rests.find(x=>x.id===id);if(!r||!$('confirm'))
     const ls=linesOf(id);if(!ls.length){location.hash='cart';return}
     store.set('jaykMe',{name:v.name,phone:v.phone,addr:v.addr});
     const sum=ls.reduce((a,l)=>a+l.qty*l.unit,0),z=null,total=sum;
-    const text=['طلب جديد عن طريق جايك 🛵','',`اسم المطعم: ${r.name}`,`اسم الزبون: ${v.name}`,`رقم الموبايل: ${v.phone}`,`الموقع: ${v.addr}`,'','تفاصيل الطلب:',
-      ...ls.map(l=>`• ${l.label} × ${l.qty}\n  ${l.unknown?'السعر يتأكد':money(l.unit*l.qty)}${l.note?'\n  ملاحظة: '+l.note:''}`),'',
-      `المجموع: ${money(sum)}`,`أجور التوصيل: ${z?money(z.fee):'تتأكد على واتساب'}`,`الإجمالي: ${money(total)}${z?'':' + التوصيل'}`,'',`ملاحظات الزبون: ${v.notes||'لا توجد'}`,'','جايك.. خلي الجوع يتحسر.'].join('\n');
+    const stamp=stampNow(),ref=location.origin+location.pathname+'#t/'+[id,total,stamp,wa(v.phone).slice(-4)].join('.')+ls.map(l=>'/'+l.item+'.'+l.qty).join('');
+    const text=[`🛵 *طلب جايك* | ${r.name}`,'',`👤 ${v.name} · ${v.phone}`,`📍 ${v.addr}`,'',
+      ...ls.map(l=>`▫️ ${l.qty}× ${l.label} — ${l.unknown?'السعر يتأكد':money(l.unit*l.qty)}${l.note?' ('+l.note+')':''}`),'',
+      `💰 *${money(total)}* + التوصيل`,...(v.notes?[`📝 ${v.notes}`]:[]),'','✅ للدلفري بعد التسليم:',ref].join('\n');
     const url='https://wa.me/'+(wa(r.phone)||wa(site.phone)||WHATSAPP)+'?text='+encodeURIComponent(text);
     $('again').href=url;$('after').hidden=false;window.open(url,'_blank','noopener');scoot();horn();
     $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text);toast('انتسخ ✓')}catch(e){toast('ما انتسخ.',true)}};
     $('sent').onclick=()=>{store.set('jaykMine',[{rest:r.name,total,text,date:new Date().toLocaleDateString('en-CA')},...store.get('jaykMine',[])].slice(0,30));delete cart[id];beaten=true;saveCart();scoot();toast('خلي الجوع يتحسر 😭 عوافي مقدماً');location.hash='orders'};
   }}
+
+/* ---------- تم التوصيل ---------- */
+const stampNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Baghdad',year:'2-digit',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+p.month+p.day+p.hour+p.minute};
+const when=t=>`20${t.slice(0,2)}-${t.slice(2,4)}-${t.slice(4,6)} ${t.slice(6,8)}:${t.slice(8,10)}`;
+function ticket(){const [head,...parts]=location.hash.slice(3).split('/'),[rid,total,stamp,last]=head.split('.'),r=rests.find(x=>x.id===rid);
+  if(!r||!/^\d{10}$/.test(stamp||''))return null;
+  return {r,total:num(total),stamp,last:(last||'').replace(/\D/g,''),items:parts.map(p=>{const [i,q]=p.split('.'),it=r.items.find(x=>x.id===i);return `${num(q)}× ${it?it.name:'أكلة'}`})}}
+views.t=()=>{const k=ticket();if(!k)return '<h1>رابط غير صحيح</h1><a class="btn" href="#home">الرئيسية</a>';
+  return `<h1>تم التوصيل؟</h1><div class="card stack"><b>${esc(k.r.name)}</b>${k.items.map(x=>`<div>${esc(x)}</div>`).join('')}<b>${money(k.total)}</b><span class="mu">وقت الطلب: <bdi dir="ltr">${when(k.stamp)}</bdi> · رقم الزبون ينتهي ${esc(k.last)}</span></div>
+  <p class="mu">للدلفري فقط، اضغطها بعد ما تسلّم الأكل.</p><button class="pri full" id="done">تم ✅ أرسل لجايك</button>`};
+function wireTicket(){if(!$('done'))return;$('done').onclick=()=>{const k=ticket();
+  const text=['✅ *تم التوصيل*',`المطعم: ${k.r.name}`,`الطلب: ${k.items.join('، ')}`,`المبلغ: ${money(k.total)}`,`وقت الطلب: ${when(k.stamp)}`,`وقت التسليم: ${when(stampNow())}`,`رمز: ${k.stamp}-${k.last}`].join('\n');
+  window.open('https://wa.me/'+(wa(site.phone)||WHATSAPP)+'?text='+encodeURIComponent(text),'_blank','noopener')}}
+function readDone(t){const f=n=>(t.match(new RegExp(n+':\\s*([^\\n]+)'))||[])[1]?.trim()||'';
+  const code=latin(f('رمز')),rest=f('المطعم'),food=num(f('المبلغ')),at=latin(f('وقت الطلب')).match(/\d{4}-\d\d-\d\d \d\d:\d\d/)?.[0];
+  return code&&rest&&at?{id:'t'+code,day:at.slice(0,10),at:Date.parse(at.replace(' ','T')+':00+03:00'),rest,food,fee:0,note:f('الطلب')+' · '+at.slice(11),status:'تم التوصيل'}:null}
 
 /* ---------- لوحة التحكم ---------- */
 let token=raw.get('jaykToken')||'',sha=null,authed=false,saving=false,draft=null,orders=store.get('jaykOrders',[]),tabName='stats',day='',find='';
@@ -419,6 +436,7 @@ views.admin=()=>{
   if(left&&!draft)h+=`<div class="note" style="margin-top:10px"><b>صور بعدها داخل ملف البيانات: ${left}</b><button class="pri full" id="move" style="margin-top:6px">📦 انقل الصور إلى ملفات</button></div>`;
   if(tabName==='stats'){const c=s=>orders.filter(o=>o.status===s).length;
     h+=`<div class="stats" style="margin-top:10px">${[['المطاعم',rests.length],['الوجبات',rests.reduce((a,r)=>a+r.items.length,0)],['طلبات مسجلة',orders.length],['الجديدة',c('جديد')+c('مستلم')],['المكتملة',c('تم التوصيل')]].map(([t,n])=>`<div class="card"><b>${n}</b>${t}</div>`).join('')}</div>
+    <h2>حساب كل مطعم</h2><div class="stack">${[...new Set(orders.filter(o=>o.status!=='ملغي').map(o=>o.rest))].map(n=>{const l=orders.filter(o=>o.rest===n&&o.status==='تم التوصيل');return `<div class="card line between"><b>${esc(n)}</b><span>${l.length} مكتمل · ${money(l.reduce((a,o)=>a+o.food,0))}</span></div>`}).join('')||'<p class="mu">بعد ماكو طلبات مسجلة.</p>'}</div>
     <p class="note" style="margin-top:10px">أرقام الطلبات من السجل اللي تدخله أنت على هذا الجهاز.</p><button class="red" id="logout" style="margin-top:10px">خروج من اللوحة</button>`}
   if(tabName==='rests'){
     if(!draft)h+=`<button class="pri full" id="newRest" style="margin:10px 0">+ مطعم جديد</button><div class="stack">${rests.map((r,k)=>`<div class="card line between" style="flex-wrap:wrap"><div><b>${esc(r.name)}</b><div class="mu">${r.items.length} وجبة · ${wa(r.phone)?'':'بدون واتساب · '}${r.paused?'موقوف':'شغال'}</div></div>
@@ -439,6 +457,7 @@ views.admin=()=>{
       <button class="full" id="newItem" style="margin-top:8px">+ وجبة جديدة</button><button class="pri full" id="saveRest" style="margin-top:8px">حفظ التغييرات</button>
       <button class="full" id="cancel" style="margin-top:8px">رجوع بدون حفظ</button>${rests.some(r=>r.id===d.id)?'<button class="red full" id="delRest" style="margin-top:8px">حذف المطعم كله</button>':''}</div>`}}
   if(tabName==='orders'){const list=orders.filter(o=>(!day||o.day===day)&&(!find||[o.rest,o.note,o.day].join(' ').includes(find))).sort((a,b)=>b.at-a.at),ok=list.filter(o=>o.status!=='ملغي'),s=k=>ok.reduce((a,o)=>a+(o[k]||0),0);
+    h+=`<h2>الصق رسالة «تم التوصيل»</h2><div class="card"><textarea id="paste" rows="4" aria-label="رسالة تم التوصيل"></textarea><button class="pri full" id="addDone" style="margin-top:8px">احفظ الطلب</button></div>`;
     h+=`<h2>تسجيل طلب وصلك</h2><div class="card"><label>المطعم<select id="orest">${rests.map(r=>`<option>${esc(r.name)}</option>`).join('')}</select></label>
     <label>مبلغ الأكل<input id="food" inputmode="numeric"></label><label>أجرة التوصيل<input id="fee" inputmode="numeric"></label><label>الزبون أو ملاحظة<input id="onote"></label><button class="pri full" id="addOrder" style="margin-top:10px">إضافة الطلب</button></div>
     <h2>سجل الطلبات</h2><label>بحث<input id="find" type="search" value="${esc(find)}"></label><label>اليوم (فارغ = الكل)<input id="day" type="date" value="${day}"></label>
@@ -491,6 +510,9 @@ function wireAdmin(){
   $$('[data-size]').forEach(e=>e.oninput=()=>{const box=e.closest('.card');box.querySelector('.pct').textContent=e.value+'%';box.querySelector('.mini').style.width=e.value+'%'});
   on('saveSizes',async()=>{const v=Object.fromEntries($$('[data-size]').map(e=>[e.dataset.size,+e.value]));if(await publish(rests.map(r=>({...r,size:v[r.id]||r.size})),site))render()});
   on('move',async()=>{if(await publish(rests,site))render()});
+  on('addDone',()=>{const o=readDone($('paste').value);if(!o){toast('الرسالة ناقصة. انسخها كاملة من واتساب.',true);return}
+    if(orders.some(x=>x.id===o.id)){toast('هذا الطلب مسجل من قبل.',true);return}
+    orders.push(o);store.set('jaykOrders',orders);render();toast('انحفظ الطلب ✓')});
   on('logout',()=>{raw.del('jaykToken');token='';authed=false;render()});
   on('newRest',()=>{draft={id:uid('r'),order:Date.now(),name:'',phone:'',items:[]};render()});
   $$('[data-edit]').forEach(b=>b.onclick=()=>{draft=structuredClone(rests.find(r=>r.id===b.dataset.edit));render()});
@@ -535,6 +557,7 @@ function render(){
   $$('[data-k]').forEach(row=>{const a=cart[row.dataset.r],k=row.dataset.k;
     $$('[data-q]',row).forEach(b=>b.onclick=()=>{a.find(l=>l.key===k).qty+=+b.dataset.q;saveCart();render()});
     $$('[data-del]',row).forEach(b=>b.onclick=()=>{cart[row.dataset.r]=a.filter(l=>l.key!==k);saveCart();render()})});
+  if(name==='t')wireTicket();
   if(name==='checkout')wireCheckout(decodeURIComponent(id));
   if(name==='account'){$('saveMe').onclick=()=>{store.set('jaykMe',{...store.get('jaykMe',{}),name:$('a_name').value.trim(),phone:$('a_phone').value.trim(),addr:$('a_addr').value.trim()});toast('انحفظ ✓')};
     $('wipe').onclick=()=>{store.set('jaykMe',{});render();toast('انمسحت')}}
