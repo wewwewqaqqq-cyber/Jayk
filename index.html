@@ -89,7 +89,7 @@ input,select,textarea{background:var(--card);border-width:max(1px,var(--bw))}
 dialog{color:var(--t)}
 .cards{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
 a.rest.sm{padding:4px;font-size:12px;gap:2px}a.rest.sm .pic{font-size:22px}
-.hero.home{display:block;aspect-ratio:auto;height:var(--hh);max-height:none;object-fit:var(--hfit);object-position:var(--hpos)}
+.hero.home{display:block;aspect-ratio:auto;height:min(var(--hh),25vh);max-height:none;object-fit:contain;object-position:var(--hpos)}
 input[type=range]{padding:0;border:0;accent-color:var(--g);background:none}
 .phone{width:170px;margin:6px auto;border:3px solid var(--ln);border-radius:18px;padding:8px;background:var(--bg)}
 .phone .mini{border:var(--bw) solid var(--ln);border-radius:calc(var(--rad) / 2);padding:3px;margin-inline:auto;font-size:10px;text-align:center;background:var(--card)}
@@ -109,6 +109,7 @@ button.spinner{display:flex;flex-direction:column;flex:1;min-width:0;justify-con
 .disc i{position:absolute;left:50%;top:50%;margin:-16px;width:32px;height:32px;line-height:32px;font-style:normal;font-size:24px}
 .disc i:nth-child(1){transform:translateY(-40px)}.disc i:nth-child(2){transform:translate(35px,-20px)}.disc i:nth-child(3){transform:translate(35px,20px)}.disc i:nth-child(4){transform:translateY(40px)}.disc i:nth-child(5){transform:translate(-35px,20px)}.disc i:nth-child(6){transform:translate(-35px,-20px)}
 @keyframes turn{to{transform:rotate(360deg)}}
+@media (max-width:480px){.games .disc,.games .coin{zoom:.72}.games .spinner b{font-size:13px}}
 @media (prefers-reduced-motion:no-preference){.disc{animation:turn 9s linear infinite}}
 </style>
 </head>
@@ -225,7 +226,7 @@ async function install(){
 addEventListener('click',e=>{if(e.target.closest('[data-install]'))install()});
 
 /* ---------- التأثيرات ---------- */
-const FX={fxBg:'#ffffff',fxText:'#111111',fxHead:'#111111',fxCard:'#ffffff',fxLine:'#e5e7eb',fxNav:'#5b6068',fxRadius:'16',fxBorder:'1',fxFont:'Cairo',fxScale:'100',fxSmall:'30',fxHeroH:'240',fxHeroFit:'contain',fxHeroPos:'center',fxHeroShow:'on',fxSearch:'rect',fxArea:'rect',fxSound:'on',fxHunger:'on',fxWheel:'on',fxPayer:'on',fxScoot:'on',fxBrand:'#15803D',fxTile:'#ECFDF3',fxShape:'round',fxAnim:'none',fxTitle:''};
+const FX={fxBg:'#ffffff',fxText:'#111111',fxHead:'#111111',fxCard:'#ffffff',fxLine:'#e5e7eb',fxNav:'#5b6068',fxRadius:'16',fxBorder:'1',fxFont:'Cairo',fxScale:'100',fxSmall:'30',fxHeroH:'240',fxHeroFit:'contain',fxHeroPos:'center',fxHeroShow:'on',fxSearch:'rect',fxArea:'rect',fxSound:'on',fxHunger:'on',fxContest:'on',fxWheel:'on',fxPayer:'on',fxScoot:'on',fxBrand:'#15803D',fxTile:'#ECFDF3',fxShape:'round',fxAnim:'none',fxTitle:''};
 const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
 const lum=c=>{const n=parseInt(c.slice(1),16),f=x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
 function applyFx(o){const x={...FX,...o},g=hex(x.fxBrand,FX.fxBrand),t=hex(x.fxTile,FX.fxTile),r=document.documentElement,set=(k,v)=>r.style.setProperty(k,v);
@@ -287,6 +288,15 @@ function payer(){const d=$('dlg');let busy=false;
   d.showModal()}
 addEventListener('click',e=>{if(e.target.closest('[data-payer]'))payer()});
 
+function contest(){const d=$('dlg'),prize=site.contest||'سمك مشوي من مطعم سنارة للأسماك بقيمة 15 ألف دينار',app=standalone();
+  d.innerHTML=`<form method="dialog" class="stack"><h2 style="margin:0;text-align:center;color:inherit">🎁 مسابقة الأسبوع</h2><p>الجائزة: <b>${esc(prize)}</b></p><p>الاشتراك مجاني وبدون أي شراء. اسم واحد لكل رقم، وموعد السحب يعلن على صفحة جايك.</p>${app?'<label for="cname">اسمك</label><input id="cname"><label for="cphone">رقم موبايلك</label><input id="cphone" inputmode="tel"><p id="cerr" class="err" aria-live="polite"></p><button type="button" class="pri" id="cjoin">ادخل القرعة بالواتساب</button>':'<p class="card">حتى تدخل القرعة ثبّت أيقونة جايك على موبايلك، وافتح جايك منها.</p><button type="button" class="pri" id="cinstall">ثبّت أيقونة جايك</button>'}<button>إغلاق</button></form>`;
+  if(app)$('cjoin').onclick=()=>{const n=$('cname').value.trim(),p=$('cphone').value.trim();
+    if(!n||p.replace(/[^0-9٠-٩]/g,'').length<10){$('cerr').textContent='اكتب اسمك ورقم موبايل صحيح';return}
+    window.open(`https://wa.me/${wa(site.phone)||WHATSAPP}?text=`+encodeURIComponent(`اشتراك بمسابقة جايك 🎁\nالاسم: ${n}\nالرقم: ${p}`),'_blank')};
+  else $('cinstall').onclick=()=>{d.close();const b=document.querySelector('[data-install]');if(b)b.click()};
+  d.showModal()}
+addEventListener('click',e=>{if(e.target.closest('[data-contest]'))contest()});
+
 /* ---------- صفحات الزبون ---------- */
 function field(kind,shape,label,control){
   if(shape==='hidden')return '';
@@ -309,7 +319,7 @@ ${{...FX,...site}.fxHeroShow==='off'?'':`<img class="hero home" src="${esc(src(s
   ${site.banner?`<div class="banner">${esc(site.banner)}</div>`:''}
   ${site.open===false?'<p class="card err">الطلب متوقف حالياً، نرجع نستقبل طلباتكم قريباً.</p>':''}
   ${installCard()}
-  <div class="games">${fxOn('fxWheel')&&dishes().length?'<button type="button" class="spinner" data-wheel><span class="disc" aria-hidden="true"><i>🍢</i><i>🍗</i><i>🐟</i><i>🧆</i><i>🍔</i><i>🍛</i></span><b>دوس هنا وراح نختارلك الأكلة 😎</b></button>':''}${fxOn('fxPayer')?'<button type="button" class="spinner" data-payer><span class="coin" aria-hidden="true">💸</span><b>منو يدفع الحساب؟ 😹</b></button>':''}</div>
+  <div class="games">${fxOn('fxWheel')&&dishes().length?'<button type="button" class="spinner" data-wheel><span class="disc" aria-hidden="true"><i>🍢</i><i>🍗</i><i>🐟</i><i>🧆</i><i>🍔</i><i>🍛</i></span><b>دوس هنا وراح نختارلك الأكلة 😎</b></button>':''}${fxOn('fxContest')?'<button type="button" class="spinner" data-contest><span class="coin" aria-hidden="true">🎁</span><b>مسابقة الأسبوع 🐟</b></button>':''}${fxOn('fxPayer')?'<button type="button" class="spinner" data-payer><span class="coin" aria-hidden="true">💸</span><b>منو يدفع الحساب؟ 😹</b></button>':''}</div>
   <div class="tools">${(()=>{const x={...FX,...site};return field('q',x.fxSearch,'بحث','<label for="q">ابحث عن مطعم أو أكلة</label>'+searchControl())+field('area',x.fxArea,'منطقتك','<label for="area">منطقتك</label>'+areaControl())})()}</div>
   ${cats.length?`<h2>تصنيفات الطعام</h2><div class="chips">${cats.map(c=>`<button data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
   <div id="results"></div><div id="sections">
@@ -500,7 +510,7 @@ views.admin=()=>{
     <p class="note">الطلبات: ${ok.length} · الأكل: ${money(s('food'))} · التوصيل: ${money(s('fee'))}</p><button id="report">نسخ التقرير</button>
     <div class="stack" style="margin-top:8px">${list.map(o=>`<div class="card"><p><b>${esc(o.rest)}</b> · ${esc(o.day)}</p><p>${money(o.food)} + توصيل ${money(o.fee)} ${esc(o.note||'')}</p><select data-status="${esc(o.id)}" aria-label="حالة الطلب">${STATES.map(v=>`<option ${o.status===v||(o.status==='مستلم'&&v==='جديد')?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</div>`}
   const S=sdraft||site;
-  if(tabName==='site')h+=`<div id="sform">${inp('الجملة تحت الصورة','tagline',S.tagline)}${inp('بانر العروض (فارغ = ما يظهر)','banner',S.banner)}${inp('رقم واتساب جايك','phone',S.phone,'inputmode="tel"')}
+  if(tabName==='site')h+=`<div id="sform">${inp('الجملة تحت الصورة','tagline',S.tagline)}${inp('بانر العروض (فارغ = ما يظهر)','banner',S.banner)}${inp('جائزة مسابقة الأسبوع (فارغ = سمك سنارة)','contest',S.contest)}${inp('رقم واتساب جايك','phone',S.phone,'inputmode="tel"')}
     <label>أسعار التوصيل، كل سعر بسطر (تظهر للزبون للاطلاع)<textarea data-k="zones" rows="6" placeholder="اسم المنطقة = 2000">${esc((S.zones||[]).map(z=>z.fee?z.name+' = '+z.fee:z.name).join('\n'))}</textarea></label>
     ${imgField('الصورة العليا','hero',S.hero)}${chk('استقبال الطلبات مفتوح','open',S.open!==false)}<button class="pri full" id="saveSite" style="margin-top:10px">حفظ</button></div>`;
   if(tabName==='fx'){const x={...FX,...S};h+=`<div id="sform"><h2>الألوان</h2>
@@ -521,7 +531,7 @@ views.admin=()=>{
     <h2>بحث ومنطقتك</h2>${[['بحث','fxSearch'],['منطقتك','fxArea']].map(([t,k])=>pick('شكل «'+t+'»',k,x[k],[['rect','مستطيل'],['square','مربع'],['circle','دائرة'],['hidden','مخفي']])).join('')}
     <h2>صوت الضغط</h2>${pick('نغمات دو ره مي عند كل ضغطة','fxSound',x.fxSound,[['on','تشتغل'],['off','بدون']])}
     <button class="pri full" id="saveFx2" style="margin-top:8px">✓ حفظ التأثيرات</button>
-    <h2>حركات جايك</h2>${[['أبو الجوع','fxHunger'],['دولاب «شتاكل اليوم؟»','fxWheel'],['منو يدفع الحساب؟','fxPayer'],['دراجة جايك','fxScoot']].map(([t,k])=>pick(t,k,x[k],[['on','يشتغل'],['off','بدون']])).join('')}
+    <h2>حركات جايك</h2>${[['أبو الجوع','fxHunger'],['دولاب «شتاكل اليوم؟»','fxWheel'],['مسابقة الأسبوع','fxContest'],['منو يدفع الحساب؟','fxPayer'],['دراجة جايك','fxScoot']].map(([t,k])=>pick(t,k,x[k],[['on','يشتغل'],['off','بدون']])).join('')}
     <button class="pri full" id="saveFx3" style="margin-top:8px">✓ حفظ التأثيرات</button>
     <h2>المطاعم والأكلات</h2><button class="full" id="fxNewRest">+ مطعم جديد</button>
     <label>أضف أكلة إلى مطعم<select id="fxPick"><option value="">— اختر المطعم —</option>${rests.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></label></div>`}
