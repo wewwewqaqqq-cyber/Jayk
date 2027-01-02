@@ -99,8 +99,12 @@ input[type=range]{padding:0;border:0;accent-color:var(--g);background:none}
 .join{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border:1.5px solid #128C4B;border-radius:var(--rad);background:#fff;color:#111;text-decoration:none;font-size:14px;line-height:1.5}
 .join b,.join span span{display:block}.join span span{color:#0F7A41;font-weight:800;font-size:16px}
 .wab{width:46px;height:46px;flex:none;border-radius:50%;background:#128C4B;color:#fff;display:flex;align-items:center;justify-content:center}.wab svg{width:28px;height:28px}
-button.spinner{display:flex;flex-direction:column;width:100%;gap:8px;padding:12px;margin-top:10px;background:#fff;color:#111}
-.spinner b{font-size:18px;font-weight:800;color:#111}
+.games{display:flex;direction:ltr;justify-content:space-between;gap:10px;margin-top:10px}
+button.spinner{display:flex;flex-direction:column;flex:1;min-width:0;justify-content:flex-start;gap:8px;padding:4px;background:none;border:0;color:var(--h);direction:rtl}
+.spinner b{font-size:15px;font-weight:800;line-height:1.5;text-align:center}
+.coin{display:flex;align-items:center;justify-content:center;width:132px;height:132px;border-radius:50%;border:6px solid var(--g);background:#FFE08A;font-size:64px;line-height:1}
+#names{width:100%;min-height:110px;padding:10px;font-size:16px}
+#payer{text-align:center;font-weight:800;font-size:22px;min-height:40px;margin:0}
 .disc{position:relative;display:block;width:132px;height:132px;border-radius:50%;border:6px solid var(--g);background:conic-gradient(#FFE08A 60deg,#fff 0 120deg,#FFE08A 0 180deg,#fff 0 240deg,#FFE08A 0 300deg,#fff 0)}
 .disc i{position:absolute;left:50%;top:50%;margin:-16px;width:32px;height:32px;line-height:32px;font-style:normal;font-size:24px}
 .disc i:nth-child(1){transform:translateY(-40px)}.disc i:nth-child(2){transform:translate(35px,-20px)}.disc i:nth-child(3){transform:translate(35px,20px)}.disc i:nth-child(4){transform:translateY(40px)}.disc i:nth-child(5){transform:translate(-35px,20px)}.disc i:nth-child(6){transform:translate(-35px,-20px)}
@@ -221,7 +225,7 @@ async function install(){
 addEventListener('click',e=>{if(e.target.closest('[data-install]'))install()});
 
 /* ---------- التأثيرات ---------- */
-const FX={fxBg:'#ffffff',fxText:'#111111',fxHead:'#111111',fxCard:'#ffffff',fxLine:'#e5e7eb',fxNav:'#5b6068',fxRadius:'16',fxBorder:'1',fxFont:'Cairo',fxScale:'100',fxSmall:'30',fxHeroH:'240',fxHeroFit:'contain',fxHeroPos:'center',fxHeroShow:'on',fxSearch:'rect',fxArea:'rect',fxSound:'on',fxHunger:'on',fxWheel:'on',fxScoot:'on',fxBrand:'#15803D',fxTile:'#ECFDF3',fxShape:'round',fxAnim:'none',fxTitle:''};
+const FX={fxBg:'#ffffff',fxText:'#111111',fxHead:'#111111',fxCard:'#ffffff',fxLine:'#e5e7eb',fxNav:'#5b6068',fxRadius:'16',fxBorder:'1',fxFont:'Cairo',fxScale:'100',fxSmall:'30',fxHeroH:'240',fxHeroFit:'contain',fxHeroPos:'center',fxHeroShow:'on',fxSearch:'rect',fxArea:'rect',fxSound:'on',fxHunger:'on',fxWheel:'on',fxPayer:'on',fxScoot:'on',fxBrand:'#15803D',fxTile:'#ECFDF3',fxShape:'round',fxAnim:'none',fxTitle:''};
 const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
 const lum=c=>{const n=parseInt(c.slice(1),16),f=x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
 function applyFx(o){const x={...FX,...o},g=hex(x.fxBrand,FX.fxBrand),t=hex(x.fxTile,FX.fxTile),r=document.documentElement,set=(k,v)=>r.style.setProperty(k,v);
@@ -268,6 +272,21 @@ function wheel(){const d=$('dlg');let busy=false;
   d.showModal();$('spin').click()}
 addEventListener('click',e=>{if(e.target.closest('[data-wheel]'))wheel()});
 
+function payer(){const d=$('dlg');let busy=false;
+  d.innerHTML=`<form method="dialog" class="stack"><h2 style="margin:0;text-align:center;color:inherit">منو يدفع الحساب؟</h2><label for="names">اكتب أسامي الربع، كل اسم بسطر</label><textarea id="names">${esc(raw.get('jaykNames')||'')}</textarea><p id="payer" aria-live="polite"></p><button type="button" class="pri" id="pick">دوّر على الضحية</button><a class="btn" id="tell" target="_blank" rel="noopener" hidden>دزها للگروب بالواتساب</a><button>إغلاق</button></form>`;
+  const out=$('payer'),box=$('names');
+  $('pick').onclick=()=>{if(busy)return;const all=box.value.split(/[\n,،]+/).map(n=>n.trim()).filter(Boolean);
+    if(all.length<2){out.textContent='اكتب اسمين على الأقل';return}
+    busy=true;raw.set('jaykNames',box.value);$('tell').hidden=true;
+    const win=Math.random()*all.length|0;let n=0;
+    const turn=()=>{if(!out.isConnected||!d.open)return;
+      if(n<18){out.textContent=all[n%all.length];tone(n%2?760:900,0,.05,'triangle',.06);setTimeout(turn,50+n*n*.7);n++;return}
+      busy=false;out.textContent=`${all[win]}، العزيمة عليك! 😹`;chime();
+      $('tell').href='https://wa.me/?text='+encodeURIComponent(`جايك حكم: ${all[win]} هو اللي يدفع الحساب اليوم 😹\n${location.origin+location.pathname}`);$('tell').hidden=false};
+    turn()};
+  d.showModal()}
+addEventListener('click',e=>{if(e.target.closest('[data-payer]'))payer()});
+
 /* ---------- صفحات الزبون ---------- */
 function field(kind,shape,label,control){
   if(shape==='hidden')return '';
@@ -290,7 +309,7 @@ ${{...FX,...site}.fxHeroShow==='off'?'':`<img class="hero home" src="${esc(src(s
   ${site.banner?`<div class="banner">${esc(site.banner)}</div>`:''}
   ${site.open===false?'<p class="card err">الطلب متوقف حالياً، نرجع نستقبل طلباتكم قريباً.</p>':''}
   ${installCard()}
-  ${fxOn('fxWheel')&&dishes().length?'<button class="spinner" data-wheel><span class="disc" aria-hidden="true"><i>🍢</i><i>🍗</i><i>🐟</i><i>🧆</i><i>🍔</i><i>🍛</i></span><b>دوس هنا وراح نختارلك الأكلة 😎</b></button>':''}
+  <div class="games">${fxOn('fxWheel')&&dishes().length?'<button type="button" class="spinner" data-wheel><span class="disc" aria-hidden="true"><i>🍢</i><i>🍗</i><i>🐟</i><i>🧆</i><i>🍔</i><i>🍛</i></span><b>دوس هنا وراح نختارلك الأكلة 😎</b></button>':''}${fxOn('fxPayer')?'<button type="button" class="spinner" data-payer><span class="coin" aria-hidden="true">💸</span><b>منو يدفع الحساب؟ 😹</b></button>':''}</div>
   <div class="tools">${(()=>{const x={...FX,...site};return field('q',x.fxSearch,'بحث','<label for="q">ابحث عن مطعم أو أكلة</label>'+searchControl())+field('area',x.fxArea,'منطقتك','<label for="area">منطقتك</label>'+areaControl())})()}</div>
   ${cats.length?`<h2>تصنيفات الطعام</h2><div class="chips">${cats.map(c=>`<button data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
   <div id="results"></div><div id="sections">
@@ -502,7 +521,7 @@ views.admin=()=>{
     <h2>بحث ومنطقتك</h2>${[['بحث','fxSearch'],['منطقتك','fxArea']].map(([t,k])=>pick('شكل «'+t+'»',k,x[k],[['rect','مستطيل'],['square','مربع'],['circle','دائرة'],['hidden','مخفي']])).join('')}
     <h2>صوت الضغط</h2>${pick('نغمات دو ره مي عند كل ضغطة','fxSound',x.fxSound,[['on','تشتغل'],['off','بدون']])}
     <button class="pri full" id="saveFx2" style="margin-top:8px">✓ حفظ التأثيرات</button>
-    <h2>حركات جايك</h2>${[['أبو الجوع','fxHunger'],['دولاب «شتاكل اليوم؟»','fxWheel'],['دراجة جايك','fxScoot']].map(([t,k])=>pick(t,k,x[k],[['on','يشتغل'],['off','بدون']])).join('')}
+    <h2>حركات جايك</h2>${[['أبو الجوع','fxHunger'],['دولاب «شتاكل اليوم؟»','fxWheel'],['منو يدفع الحساب؟','fxPayer'],['دراجة جايك','fxScoot']].map(([t,k])=>pick(t,k,x[k],[['on','يشتغل'],['off','بدون']])).join('')}
     <button class="pri full" id="saveFx3" style="margin-top:8px">✓ حفظ التأثيرات</button>
     <h2>المطاعم والأكلات</h2><button class="full" id="fxNewRest">+ مطعم جديد</button>
     <label>أضف أكلة إلى مطعم<select id="fxPick"><option value="">— اختر المطعم —</option>${rests.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></label></div>`}
